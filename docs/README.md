@@ -43,55 +43,16 @@ fails the gate when one exists.
 
 ## Decision records
 
-Each milestone records the decision, the alternative it rejected, and an
-acceptance table whose rows are commands. They are the history of why the tree
-looks the way it does.
+Decisions are recorded where they were made, in two eras. Every row below answers "what
+was decided" with one line and links the reasoning it came from.
 
-| record | decision |
-|---|---|
-| [`M11.md`](M11.md) | the rebuild beside v1.9.0: a verdict derived from evidence states, and the parity corpus |
-| [`M12.md`](M12.md) | review any change: slice by file then hunk, and refuse rather than truncate |
-| [`M13.md`](M13.md) | bounded runs: a deadline a person chose, and the measurement that makes it honest |
-| [`M14.md`](M14.md) | release and adopt: wheel, image, action, and a real external repository |
-| [`M15.md`](M15.md) | transport guard: a silent reviewer costs the idle timeout, not the sample |
-| [`M16.md`](M16.md) | launch readiness: install, version, types, configuration, CI output, licence |
-| [`M17.md`](M17.md) | pull-request entry, and a plan that states the cost before it is paid |
-| [`M18.md`](M18.md) | sandboxed, ephemeral execution for the reviewer |
-| [`M19.md`](M19.md) | ephemeral by default, and what a host without NixOS can do |
-| [`M20.md`](M20.md) | error-driven CLI hardening: every flag, path, base and proof parameter |
-| [`M25.md`](M25.md) | evidence that can fail: the proof kinds that a real review exposed as missing |
-| [`M26.md`](M26.md) | the third rung: line windows, so an added file is reviewable |
-| [`M28.md`](M28.md) | rules, proof strength, atomic publication, a bounded report |
-| [`M29.md`](M29.md) | one claim is one finding: the merge keys on `(file, line, claim)` |
-| [`M30.md`](M30.md) | every assertion carries its source: findings name their evidence, the skill declares the CLI |
-| [`M31.md`](M31.md) | a pull-request target may be a number, URL or branch, resolved by `gh` |
-| [`M32.md`](M32.md) | expose V2 to ACP and MCP hosts without changing the core |
-| [`M33.md`](M33.md) | one reviewer adapter seam; Hermes is the reference adapter, not the engine |
-| [`M34.md`](M34.md) | closing review breakpoints: the verdict on claim merge, two-clean sampling and strict proof mode |
-| [`M35.md`](M35.md) | closing the residual breakpoints: both Linux systems, the installed/source doctor, the single-sample opt-in, selector emission and the milestone runner |
-| [`M36.md`](M36.md) | closing the Astra review findings: the action manifest, proof-cause classification, rule trust, the sandbox boundary and the container tooling |
+- **From 2026-11-20**, a change directory under `openspec/changes/`, with `design.md`
+  written before the code, validated with the change and archived with its evidence.
+- **Before that**, the milestone records in [`history/`](history/), which predate the
+  container and are the only record of that period.
 
-The series has gaps — `M21`–`M24` and `M27` have no record here. Those changes
-went in without a decision record; this page does not invent one after the fact.
-
-## Retired
-
-Two documents were removed rather than left to drift. Both are in the history
-(`git log --diff-filter=D -- docs/GRILL.md HANDOFF.md`):
-
-- `GRILL.md` — an opinion page measured at `18b7043`. Its five points were audited
-  and closed in `M29` and `M30`; keeping it meant keeping a second, stale account
-  of the same tree.
-- `HANDOFF.md` — a "verified state" note. It said 203 claims when the registry
-  held 211, which is exactly the drift this repository refuses everywhere else.
-  The state is not a document; it is `nix flake check`.
-
-## How this page stays true
-
-`tests/test_docs_index.py` checks both directions: every Markdown file outside
-`fixtures/` is linked from this page, and every link on it resolves. Adding a
-document without indexing it fails the gate, and so does deleting one and leaving
-the link behind.
+Both are indexed below. The milestone series has gaps — `M21`–`M24` and `M27` have no
+record — and this page does not invent one after the fact.
 
 ## Decisions, by change
 
@@ -113,3 +74,53 @@ This table is the index: one row per archived change, and the decision it settle
 An open change is not listed here; it is in `openspec/changes/`. A decision that outlives
 its change and has no change to live in belongs in a short ADR instead, which this
 repository does not yet need.
+
+## Before the container
+
+Milestones M11–M36 predate `openspec/`. They are kept in [`history/`](history/) because
+they are the only record of that period, and they are indexed here rather than in the
+documents table so that one row answers "what was decided" for every era.
+
+| # | record | what was decided |
+|---|---|---|
+| 11 | [`M11.md`](history/M11.md) | A verdict derived from evidence states, not a score, with a parity corpus against 1.9.0 |
+| 12 | [`M12.md`](history/M12.md) | Slice by file, then by hunk, and refuse rather than truncate |
+| 13 | [`M13.md`](history/M13.md) | A run ends at a deadline a person chose, and says when it ran out |
+| 14 | [`M14.md`](history/M14.md) | Installable where the user is: wheel, image, action, and a real external repo |
+| 15 | [`M15.md`](history/M15.md) | A silent reviewer costs the idle timeout, never the sample |
+| 16 | [`M16.md`](history/M16.md) | The launch surface: install, version, types, config, CI output, licence |
+| 17 | [`M17.md`](history/M17.md) | Two doors, one review: a pull request, and a plan that names the units |
+| 18 | [`M18.md`](history/M18.md) | Sandboxed: a review leaves nothing on the host it did not choose to leave |
+| 19 | [`M19.md`](history/M19.md) | Ephemeral by default; keeping a run is an explicit act |
+| 20 | [`M20.md`](history/M20.md) | A bad request fails before the expensive part |
+| 25 | [`M25.md`](history/M25.md) | Evidence must be able to fail: three defects found by reviewing another repository |
+| 26 | [`M26.md`](history/M26.md) | Line windows as the third rung, so a large file is split rather than refused |
+| 28 | [`M28.md`](history/M28.md) | Rules, proof strength and publication, taken from reviewing a real target |
+| 29 | [`M29.md`](history/M29.md) | One place is one finding: the location is the merge key, not the dimension |
+| 30 | [`M30.md`](history/M30.md) | Nothing is assumed: every assertion carries its source |
+| 31 | [`M31.md`](history/M31.md) | A pull request target may be a number, a URL or a branch |
+| 32 | [`M32.md`](history/M32.md) | Expose the gate over ACP and MCP without changing the core |
+| 33 | [`M33.md`](history/M33.md) | One reviewer seam, with Hermes as the reference adapter |
+| 34 | [`M34.md`](history/M34.md) | Verdict on the review breakpoints: claim merge, two-clean sampling, strict proof |
+| 35 | [`M35.md`](history/M35.md) | Verdict on the residual breakpoints: both systems, doctor, sample opt-in, selector |
+| 36 | [`M36.md`](history/M36.md) | Verdict on the Astra findings: action manifest, proof causes, rule trust, sandbox |
+
+## Retired
+
+Two documents were removed rather than left to drift. Both are in the history
+(`git log --diff-filter=D -- docs/GRILL.md HANDOFF.md`):
+
+- `GRILL.md` — an opinion page measured at `18b7043`. Its five points were audited
+  and closed in `M29` and `M30`; keeping it meant keeping a second, stale account
+  of the same tree.
+- `HANDOFF.md` — a "verified state" note. It said 203 claims when the registry
+  held 211, which is exactly the drift this repository refuses everywhere else.
+  The state is not a document; it is `nix flake check`.
+
+## How this page stays true
+
+`tests/test_docs_index.py` checks both directions: every Markdown file outside
+`fixtures/` is linked from this page, and every link on it resolves. Adding a
+document without indexing it fails the gate, and so does deleting one and leaving
+the link behind.
+

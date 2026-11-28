@@ -46,7 +46,7 @@ A claim in `claims.toml` binds the URL and branch cases to the gate, and a secon
 claim binds the CLI's target passthrough. Two mutations prove the tests can
 fail: `pr-target-is-ignored` replaces the resolved target with `"7"` before
 `gh pr view`, and `pr-cli-target-is-ignored` passes `7` instead of the CLI's
-target to the resolver. The decision is recorded in [`M31.md`](M31.md).
+target to the resolver. The decision is recorded in [`history/M31.md`](history/M31.md).
 
 ## Implemented: local screenshot evidence
 

@@ -69,7 +69,7 @@ one starts from a fresh inventory and does not re-open what that pass settled.
 9. **`domain/__init__.py` listed every adapter by name** — 17 of the 25 in
    `test_architecture.ADAPTERS`, already stale, in a docstring. **Fixed:** it points
    at the test that decides.
-10. **`merge.py` still asserted the retracted laundering claim** (`M29.md` says a
+10. **`merge.py` still asserted the retracted laundering claim** (`history/M29.md` says a
     single relabel cannot flip the verdict: `high` blocks on severity, `low`
     `correctness` blocks on dimension). **Fixed:** the docstring states the real
     cost — one defect splitting into two rows.

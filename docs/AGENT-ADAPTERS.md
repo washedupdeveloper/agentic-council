@@ -193,7 +193,7 @@ its real non-interactive output. Do not add a generic "run any command" adapter
 without deciding the prompt delivery, output format and read-only policy; those
 are exactly the facts that differ between agents.
 
-See [`M33.md`](M33.md) for the decision record and [`../tests/test_agents.py`](../tests/test_agents.py)
+See [`history/M33.md`](history/M33.md) for the decision record and [`../tests/test_agents.py`](../tests/test_agents.py)
 for the executable seam test. The host-agent skill is separate:
 [`../skills/council/SKILL.md`](../skills/council/SKILL.md) teaches an editor
 agent how to call the CLI; it is not a reviewer adapter.

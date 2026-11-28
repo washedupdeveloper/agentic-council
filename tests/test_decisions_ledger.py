@@ -61,3 +61,25 @@ def test_every_decision_is_one_line_and_says_something() -> None:
             f"({len(decision)} chars)")
         assert not decision.endswith("."), (
             f"{match.group('change')}: the table cell is a phrase, not a sentence")
+
+
+HISTORY = ROOT / "docs" / "history"
+HISTORY_ROW = re.compile(r"^\|\s*\d{2}\s*\|\s*\[`(?P<name>M\d+\.md)`\]\(history/(?P<path>[^)]+)\)", re.M)
+
+
+def history_rows() -> list[re.Match[str]]:
+    return list(HISTORY_ROW.finditer(INDEX.read_text(encoding="utf-8")))
+
+
+def test_every_history_record_has_a_row() -> None:
+    """The milestone records moved out of `docs/`; this ledger is their only index."""
+    listed = {m.group("path") for m in history_rows()}
+    on_disk = {path.name for path in HISTORY.glob("*.md")}
+    missing = sorted(on_disk - listed)
+    assert not missing, f"history records with no ledger row: {missing}"
+
+
+def test_every_history_row_points_at_a_record() -> None:
+    stale = sorted({m.group("path") for m in history_rows()
+                    if not (HISTORY / m.group("path")).exists()})
+    assert not stale, f"ledger rows naming a missing history record: {stale}"

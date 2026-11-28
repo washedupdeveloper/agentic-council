@@ -17,7 +17,7 @@ process, not a monkeypatched function.
    `runner.py`, `adjudicate.py`, `proofs.py`, `paths.py`, `repo.py`, `pr.py`,
    `config.py`, `doctor.py`.
 2. Run the suite, then probe the CLI with valid, invalid and contradictory
-   arguments (see `docs/M20.md` for the error matrix).
+   arguments (see `docs/history/M20.md` for the error matrix).
 3. Run the concurrency and retry probes below as real subprocesses.
 4. Fix confirmed bugs, add a regression test per fix, and update this file.
 

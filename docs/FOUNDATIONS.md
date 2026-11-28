@@ -204,8 +204,8 @@ Listed because a foundations document that only lists strengths is marketing.
    starting point, not a property of models.
 5. **The ADR series stopped at M20.** M25–M28 changed the proof set, the unit
    ladder, the prompt contents and the verdict document without a decision
-   record. Those three are written now (`docs/M25.md`, `docs/M26.md`,
-   `docs/M28.md`); the gap is named rather than backfilled with fiction.
+   record. Those three are written now (`docs/history/M25.md`, `docs/history/M26.md`,
+   `docs/history/M28.md`); the gap is named rather than backfilled with fiction.
 6. **`verdict.json` has a format number and no schema.** Consumers are told to
    refuse a format they do not know, and there is no published JSON Schema to
    validate against. `docs/VERSIONING.md` is prose.
@@ -221,7 +221,7 @@ Listed because a foundations document that only lists strengths is marketing.
 |---|---|
 | What does the tool do, and how do I run it? | `README.md` |
 | Why is it built this way? | this page |
-| What was decided, when, and what did it cost? | `docs/M11.md` … `docs/M28.md` |
+| What was decided, when, and what did it cost? | `docs/history/M11.md` … `docs/history/M28.md` |
 | What does each state mean? | `docs/STATE-MACHINES.md` |
 | What is in scope, and what is silently dropped? | `docs/SCOPE.md` |
 | What is public and may not change silently? | `docs/VERSIONING.md` |

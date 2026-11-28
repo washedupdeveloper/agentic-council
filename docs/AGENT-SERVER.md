@@ -236,5 +236,5 @@ The Nix checks also include `server-mcp` and `server-acp` for import/help.
 
 ## Related
 
-- [`M32.md`](M32.md) — the decision record.
+- [`history/M32.md`](history/M32.md) — the decision record.
 - [`../README.md`](../README.md) — the CLI and its exit codes.
