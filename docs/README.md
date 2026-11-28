@@ -92,3 +92,24 @@ Two documents were removed rather than left to drift. Both are in the history
 `fixtures/` is linked from this page, and every link on it resolves. Adding a
 document without indexing it fails the gate, and so does deleting one and leaving
 the link behind.
+
+## Decisions, by change
+
+Every behaviour change is a directory under `openspec/changes/`, and its reasoning is the
+`design.md` inside it — written before the code, validated with the change, archived with it.
+This table is the index: one row per archived change, and the decision it settled.
+
+| date | change | what was decided |
+|---|---|---|
+| 2026-11-20 | [`merge-development-branches`](../openspec/changes/archive/2026-11-20-merge-development-branches/design.md) | Linear history on `v2`; three feature branches confirmed ancestors, not merged |
+| 2026-11-20 | [`openspec-communication-and-deps`](../openspec/changes/archive/2026-11-20-openspec-communication-and-deps/design.md) | OpenSpec is the durable artifact container; the review engine is not a document |
+| 2026-11-22 | [`close-milestone-residuals`](../openspec/changes/archive/2026-11-22-close-milestone-residuals/design.md) | Fail closed where evidence is missing, rather than pass on a partial proof |
+| 2026-11-22 | [`close-review-breakpoints`](../openspec/changes/archive/2026-11-22-close-review-breakpoints/design.md) | One reviewer call per sample; a breakpoint is a refusal, never a silent retry |
+| 2026-11-22 | [`model-routing-selector`](../openspec/changes/archive/2026-11-22-model-routing-selector/design.md) | Route on price against a stated floor, and record the profile in the digest |
+| 2026-11-26 | [`fix-council-review-findings`](../openspec/changes/archive/2026-11-26-fix-council-review-findings/design.md) | A finding is only blocking when its proof was executed, not quoted |
+| 2026-11-26 | [`scope-the-gate-to-one-architecture`](../openspec/changes/archive/2026-11-26-scope-the-gate-to-one-architecture/design.md) | Gate `x86_64-linux`; `aarch64-linux` stays declared, and re-enabling is one word |
+| 2026-11-26 | [`scope-the-gate-to-what-it-reads`](../openspec/changes/archive/2026-11-26-scope-the-gate-to-what-it-reads/design.md) | Scope each check to the files it reads, so an unrelated edit rebuilds nothing |
+
+An open change is not listed here; it is in `openspec/changes/`. A decision that outlives
+its change and has no change to live in belongs in a short ADR instead, which this
+repository does not yet need.
