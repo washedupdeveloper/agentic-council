@@ -1,0 +1,43 @@
+#!/bin/sh
+# Judge what this branch adds, before pushing it.
+#
+# The gate cannot do this: `nix flake check` builds every check from a scoped copy with a
+# one-commit snapshot, so there is no history in the sandbox to judge. CI judges the push
+# after the fact; this is the same rule, run early, against the base you will land on.
+#
+#   nix develop -c ./bin/spec-entry       # origin/v2..HEAD, or the first base that exists
+#   ./bin/spec-entry --range A..B         # an explicit range
+#   SPEC_ENTRY_BASE=<ref|sha> ...         # an explicit base
+set -eu
+
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$root"
+
+base=${SPEC_ENTRY_BASE:-}
+if [ -z "$base" ]; then
+    for candidate in origin/v2 origin/main origin/HEAD v2 main; do
+        if git rev-parse --verify --quiet "$candidate" >/dev/null 2>&1; then
+            base=$candidate
+            break
+        fi
+    done
+fi
+
+if [ -z "$base" ]; then
+    echo "spec-entry: no base branch found here; pass --range BASE..HEAD" >&2
+    exit 3
+fi
+
+# NixOS keeps python in the devshell rather than on the login PATH. Say which one to use
+# instead of dying on `exec: python: not found`, which names the problem and no fix.
+if command -v python3 >/dev/null 2>&1; then
+    py=python3
+elif command -v python >/dev/null 2>&1; then
+    py=python
+else
+    echo "spec-entry: no python here; run it from the devshell:" >&2
+    echo "  nix develop -c ./bin/spec-entry" >&2
+    exit 3
+fi
+
+exec "$py" tools/spec_entry.py --range "$base..HEAD" "$@"

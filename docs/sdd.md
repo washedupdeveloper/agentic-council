@@ -92,6 +92,8 @@ A trailer covers only its own commit, so a single `Skip-Spec:` can never excuse 
 An unresolvable range — a first push, a force push, a shallow clone — is a failure, not a
 pass, because a range nobody could read has not been judged.
 
-It runs as the first step of the `fast` CI job, before Nix, in about a second. It cannot be
+It runs as the first step of the `fast` CI job, before Nix, in about a second. The same
+rule runs locally as `nix develop -c ./bin/spec-entry`: it judges `origin/v2..HEAD` -- or the first base
+branch that exists -- so a violation is found before the push rather than after it. It cannot be
 a `nix flake check`: every check is built from a scoped copy with a one-commit snapshot, so
 there is no history in the sandbox to judge.

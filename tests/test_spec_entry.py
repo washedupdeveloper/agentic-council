@@ -8,6 +8,7 @@ flips_the_verdict`: one history, two verdicts, differing only by the change dire
 from __future__ import annotations
 
 import importlib.util
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -166,3 +167,62 @@ def test_the_archiving_push_counts_as_covered(tmp_path, capsys) -> None:
     code, out, _ = verdict(module, repo, capsys)
     assert code == 0
     assert "covered by change(s): 2026-01-01-x" in out
+
+def install_wrapper(repo: Path) -> Path:
+    """Lay the wrapper and its tool into a throwaway repository, as a checkout has them."""
+    (repo / "bin").mkdir(exist_ok=True)
+    (repo / "tools").mkdir(exist_ok=True)
+    for source, target in ((ROOT / "bin" / "spec-entry", repo / "bin" / "spec-entry"),
+                           (ROOT / "tools" / "spec_entry.py", repo / "tools" / "spec_entry.py")):
+        target.write_bytes(source.read_bytes())
+    wrapper = repo / "bin" / "spec-entry"
+    wrapper.chmod(0o755)
+    return wrapper
+
+
+def environment(base: str | None) -> dict[str, str]:
+    """The real environment: the wrapper resolves `python3` from PATH, and NixOS has no
+    `/usr/bin/python3` to fall back on."""
+    env = dict(os.environ)
+    env.pop("SPEC_ENTRY_BASE", None)
+    if base is not None:
+        env["SPEC_ENTRY_BASE"] = base
+    return env
+
+
+def test_the_wrapper_judges_the_range_it_is_given(tmp_path) -> None:
+    repo = new_repo(tmp_path)
+    base = run(repo, "rev-parse", "HEAD").strip()
+    commit(repo, "src/council/x.py", "x = 1\n", "feat: x")
+    wrapper = install_wrapper(repo)
+
+    before = subprocess.run([str(wrapper)], cwd=repo, capture_output=True, text=True,
+                            env=environment(base))
+    assert before.returncode == 1, before.stderr
+    assert "no `Skip-Spec: <reason>`" in before.stderr
+
+    commit(repo, "openspec/changes/2026-01-01-x/proposal.md", "# Proposal\n", "docs: change")
+    after = subprocess.run([str(wrapper)], cwd=repo, capture_output=True, text=True,
+                           env=environment(base))
+    assert after.returncode == 0, after.stderr
+    assert "covered by change(s): 2026-01-01-x" in after.stdout
+
+
+def test_the_wrapper_fails_closed_without_a_base(tmp_path) -> None:
+    repo = new_repo(tmp_path)
+    commit(repo, "src/council/x.py", "x = 1\n", "feat: x")
+    wrapper = install_wrapper(repo)
+    proc = subprocess.run([str(wrapper)], cwd=repo, capture_output=True, text=True,
+                          env=environment(None))
+    assert proc.returncode == 3
+    assert "no base branch found" in proc.stderr
+
+
+def test_the_wrapper_script_is_behaviour(tmp_path, capsys) -> None:
+    """`bin/spec-entry` can exit 0 when it should exit 3; that is behaviour, not tooling."""
+    module = load()
+    repo = new_repo(tmp_path)
+    commit(repo, "bin/spec-entry", "#!/bin/sh\n", "fix: wrapper")
+    code, _, err = verdict(module, repo, capsys)
+    assert code == 1
+    assert "no `Skip-Spec: <reason>`" in err

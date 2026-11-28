@@ -25,6 +25,7 @@ from pathlib import Path
 BEHAVIOUR = (
     "src/",
     "tools/",
+    "bin/",
     "tests/",
     "flake.nix",
     "pyproject.toml",
