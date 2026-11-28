@@ -355,6 +355,7 @@
               "tests/test_differential.py"
               "tests/test_docs_index.py"
               "tests/test_decisions_ledger.py"
+              "tests/test_spec_entry.py"
               "tests/test_mcp_server.py"
               "tests/test_milestone.py"
               "tests/test_mutation_fastpath.py"

@@ -69,3 +69,29 @@ A checklist records that something was considered. A spec records what the syste
 do, and a test records that it does it. The gap between those two is where every silent
 regression lives — including three sandbox proofs that skipped in the gate for months
 while the suite reported green.
+
+## The entry rule
+
+The gate guards the exit from the container: a change whose tasks are all ticked must be
+archived, `validate --strict` must pass, and `design.md` must exist for one in flight. Until
+this rule, nothing guarded the **entrance** — work could land with no change at all, and in
+this repository's first three weeks it did: a dozen commits touched `src/`, `tools/`,
+`flake.nix` and `.github/workflows/` with no change directory between them.
+
+`tools/spec_entry.py` reads the pushed range and requires, for every commit that touches
+behaviour — `src/`, `tools/`, `tests/`, `flake.nix`, `pyproject.toml`,
+`pyrightconfig.json`, `.github/workflows/` — either a change directory somewhere in the
+range, or a reason on that commit:
+
+```
+Skip-Spec: rename a local variable
+```
+
+The unit is the push, because that is what lands: one change directory covers the range.
+A trailer covers only its own commit, so a single `Skip-Spec:` can never excuse a bundle.
+An unresolvable range — a first push, a force push, a shallow clone — is a failure, not a
+pass, because a range nobody could read has not been judged.
+
+It runs as the first step of the `fast` CI job, before Nix, in about a second. It cannot be
+a `nix flake check`: every check is built from a scoped copy with a one-commit snapshot, so
+there is no history in the sandbox to judge.

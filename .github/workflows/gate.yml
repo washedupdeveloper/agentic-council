@@ -46,7 +46,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          # The entry rule reads a git range; a depth-1 checkout has no `before`.
+          fetch-depth: 0
           persist-credentials: false
+      # First, and cheapest: a violation stops the job before the checks run. Needs no
+      # Nix, so it answers in about a second.
+      - name: a code edit names its change
+        env:
+          BASE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: python3 tools/spec_entry.py --range "$BASE..$HEAD_SHA"
       - uses: cachix/install-nix-action@v31
       - name: allow unprivileged user namespaces
         run: |
