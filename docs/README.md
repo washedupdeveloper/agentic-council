@@ -71,6 +71,8 @@ This table is the index: one row per archived change, and the decision it settle
 | 2026-11-26 | [`scope-the-gate-to-one-architecture`](../openspec/changes/archive/2026-11-26-scope-the-gate-to-one-architecture/design.md) | Gate `x86_64-linux`; `aarch64-linux` stays declared, and re-enabling is one word |
 | 2026-11-26 | [`scope-the-gate-to-what-it-reads`](../openspec/changes/archive/2026-11-26-scope-the-gate-to-what-it-reads/design.md) | Scope each check to the files it reads, so an unrelated edit rebuilds nothing |
 | 2026-11-28 | [`gate-the-spec-entry`](../openspec/changes/archive/2026-11-28-gate-the-spec-entry/design.md) | A code edit names the change that carries it; a trailer excuses its own commit, never a bundle |
+| 2026-11-29 | [`refuse-an-unsandboxed-review`](../openspec/changes/archive/2026-11-29-refuse-an-unsandboxed-review/design.md) | An unconfined review is requested, never inherited; the absence of a flag is not an opt-out |
+| 2026-11-29 | [`close-arm64-in-the-council`](../openspec/changes/archive/2026-11-29-close-arm64-in-the-council/design.md) | Declare only the platform the gate runs; arm64 and Darwin are closed, not pending |
 
 An open change is not listed here; it is in `openspec/changes/`. A decision that outlives
 its change and has no change to live in belongs in a short ADR instead, which this

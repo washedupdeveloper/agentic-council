@@ -73,10 +73,9 @@ jobs:
   gate:
     name: nix flake check (${{ matrix.system }})
     needs: fast
-    # x86_64 only. `aarch64-linux` stays declared in `flake.nix` because the
-    # package must still evaluate for a Pi, but it is not gated here: add
-    # `ubuntu-24.04-arm` back to this one list to turn the leg on. The runner
-    # label is the whole switch; nothing else in this file changes.
+    # x86_64 only, matching `flake.nix`, which declares one system. To add the arm
+    # leg: declare `aarch64-linux` in `flake.nix` and add `ubuntu-24.04-arm` back to
+    # the list below. The runner label is the whole switch in this file.
     #
     # The gate is a matrix of one today. It stays a matrix so re-adding a system
     # is a one-word edit and not a rewrite of the job.

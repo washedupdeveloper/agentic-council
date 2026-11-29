@@ -58,11 +58,20 @@ def test_a_doctor_line_does_not_emit_terminal_controls() -> None:
     assert "\n" not in check.line()
 
 
-def test_bwrap_missing_is_a_warning_not_a_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_bwrap_missing_is_a_failure_on_linux_and_a_warning_elsewhere(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """Where bubblewrap is expected to exist, its absence is not a footnote.
+
+    macOS has no bubblewrap at all, so failing there would make `doctor` useless;
+    on Linux a missing bubblewrap means a review cannot run sandboxed.
+    """
     monkeypatch.setattr(doctor.shutil, "which", which({"git": "/g", "hermes": "/h"}))
-    checks = doctor.run("hermes", runner=lambda prompt: "ok")
-    warnings = [check.name for check in checks if check.status == doctor.WARN]
-    assert warnings == ["bwrap"]
+
+    monkeypatch.setattr(doctor, "_LINUX", True)
+    assert doctor.check_sandbox().status == doctor.FAIL
+
+    monkeypatch.setattr(doctor, "_LINUX", False)
+    assert doctor.check_sandbox().status == doctor.WARN
 
 
 def test_doctor_exits_1_when_a_check_fails(monkeypatch: pytest.MonkeyPatch,

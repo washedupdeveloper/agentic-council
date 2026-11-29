@@ -269,10 +269,18 @@ def _review(args: argparse.Namespace) -> Report:
         if args.run_id is None:
             args.run_id = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
         args.state_dir = args.ephemeral_root / args.run_id
+    # Three states, not two. `None` means no flag was passed, which is not the same
+    # as --no-sandbox: collapsing them ran the reviewer unconfined on every host
+    # without bubblewrap and said nothing about it. An unconfined review is now
+    # something the caller asks for, never something they inherit.
     sandbox = args.sandbox
     if sandbox is None:
-        sandbox = shutil.which("bwrap") is not None
-    if sandbox and shutil.which("bwrap") is None:
+        if shutil.which("bwrap") is None:
+            raise ReviewError(
+                "no bubblewrap on PATH: refusing to run a review with the reviewer "
+                "unconfined (install bubblewrap, or pass --no-sandbox to accept it)")
+        sandbox = True
+    elif sandbox and shutil.which("bwrap") is None:
         raise ReviewError("--sandbox needs bwrap on PATH; install bubblewrap or use --no-sandbox")
     args.sandbox = sandbox
     runner = _agent_runner(args)

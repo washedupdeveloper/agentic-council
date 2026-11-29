@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import sys
 import time
 import tomllib
 from dataclasses import dataclass
@@ -50,11 +51,19 @@ def check_reviewer(binary: str) -> Check:
     return Check("reviewer", FAIL, f"{binary} is not on PATH")
 
 
+#: bubblewrap is Linux-only, so its absence means different things per platform.
+_LINUX = sys.platform.startswith("linux")
+
+
 def check_sandbox() -> Check:
     path = shutil.which("bwrap")
     if path:
         return Check("bwrap", OK, path)
-    return Check("bwrap", WARN, "not on PATH: command proofs will be UNRUNNABLE")
+    detail = ("not on PATH: command proofs are UNRUNNABLE and a review is refused "
+              "unless --no-sandbox is passed")
+    # On macOS there is no bubblewrap to install, so failing would make `doctor`
+    # useless there; on Linux its absence means nothing can run sandboxed.
+    return Check("bwrap", FAIL if _LINUX else WARN, detail)
 
 
 def check_agent(name: str, runner: Runner, probe_timeout: int) -> Check:

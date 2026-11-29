@@ -19,16 +19,15 @@
     let
       inherit (nixpkgs) lib;
 
-      # bubblewrap is Linux-only. Darwin has no sandbox here, so it must not be
-      # advertised as a supported system.
+      # One platform. bubblewrap is Linux-only, so Darwin is not advertised, and
+      # arm64 was closed with it: a declared system is a promise the package and its
+      # checks evaluate for a platform, and nothing here runs on a Pi. CI gates this
+      # one system, so the declaration and the gate now agree.
       #
-      # `aarch64-linux` is declared so the package evaluates for it, which is a
-      # build contract, not a CI leg: `.github/workflows/gate.yml` gates
-      # x86_64-linux only. A declared system must still evaluate, so leaving it
-      # here costs nothing and keeps the arm build one matrix entry away.
+      # To restore arm64: add it here and add the `ubuntu-24.04-arm` matrix entry
+      # `gate.yml` already names. Nothing else changes.
       systems = [
         "x86_64-linux"
-        "aarch64-linux"
       ];
       each = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
 

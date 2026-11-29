@@ -23,7 +23,9 @@ SOURCE = Path(__file__).resolve().parent.parent / "src" / "council"
 #: count as a holding claim. The verdict, its reason line and `re` add 31 lines.
 # 7125 as of the claim batching: 108 lines that turn 251 pytest processes into 45.
 # The ratchet moves only when the line count moves, and this is the line that says so.
-SOURCE_LIMIT = 7125
+# 7142: refusing an unsandboxed review. The three-state resolution and the comment
+# that explains why two states were a defect cost 17 lines; nothing else did.
+SOURCE_LIMIT = 7142
 MODULE_LIMIT = 50
 
 

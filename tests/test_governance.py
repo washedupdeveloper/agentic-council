@@ -60,7 +60,11 @@ def test_the_review_workflow_defaults_to_auto_sampling() -> None:
 
 
 def test_the_gate_runs_x86_64_and_documents_how_to_add_arm() -> None:
-    """One gated system, with the arm leg named and one entry away."""
+    """One gated system, with the arm leg named and one entry away.
+
+    The declaration and the gate must agree: arm64 is closed, so the flake names one
+    system, and the way back is the runner entry `gate.yml` still documents.
+    """
     gate = read(".github/workflows/gate.yml")
     assert "- os: ubuntu-24.04" in gate
     assert "system: x86_64-linux" in gate
@@ -68,7 +72,7 @@ def test_the_gate_runs_x86_64_and_documents_how_to_add_arm() -> None:
     assert "matrix:" in gate
     flake = read("flake.nix")
     assert '"x86_64-linux"' in flake
-    assert '"aarch64-linux"' in flake
+    assert '"aarch64-linux"' not in flake
 
 
 def test_the_campaign_is_sharded_without_changing_what_it_proves() -> None:

@@ -628,6 +628,42 @@ def test_the_sandbox_defaults_on_when_bwrap_exists_and_can_be_disabled(
     assert seen == [True, False]
 
 
+def test_a_review_refuses_when_bwrap_is_absent_without_an_opt_out(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """An absent sandbox is a refusal, never a silent unconfined run.
+
+    The opt-out is a flag a person passes, not the absence of one: the two states
+    were collapsed into `False`, so a host without bubblewrap ran the reviewer
+    with the user's own rights and said nothing.
+    """
+    monkeypatch.setattr(cli.shutil, "which",
+                        lambda name: None if name == "bwrap" else shutil.which(name))
+    asked: list[bool] = []
+
+    def fake_review(request: object, runner: object) -> Report:
+        asked.append(True)
+        return report(Verdict.PASS)
+
+    monkeypatch.setattr(cli, "review", fake_review)
+    assert cli.main(["review"]) == 3
+    assert asked == []
+
+
+def test_no_sandbox_runs_without_bwrap_when_the_caller_accepts_it(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cli.shutil, "which",
+                        lambda name: None if name == "bwrap" else shutil.which(name))
+    seen: list[bool] = []
+
+    def fake_review(request: object, runner: object) -> Report:
+        seen.append(request.sandbox)  # type: ignore[attr-defined]
+        return report(Verdict.PASS)
+
+    monkeypatch.setattr(cli, "review", fake_review)
+    assert cli.main(["review", "--no-sandbox"]) == 0
+    assert seen == [False]
+
+
 def test_init_adds_the_state_directory(tmp_path: Path) -> None:
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     assert cli.main(["init", "-C", str(tmp_path)]) == 0

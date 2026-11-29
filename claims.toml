@@ -470,9 +470,9 @@ text = "council doctor fails when the profile does not answer its probe."
 check = "python3 -m pytest tests/test_doctor.py -q"
 
 [[claim]]
-id = "doctor-warns-when-bwrap-is-missing"
-text = "council doctor warns, but does not fail, when bwrap is absent."
-check = "python3 -m pytest tests/test_doctor.py::test_bwrap_missing_is_a_warning_not_a_failure -q"
+id = "doctor-fails-without-bwrap-where-it-is-expected"
+text = "council doctor fails when bwrap is absent on Linux and only warns where it cannot exist."
+check = "python3 -m pytest tests/test_doctor.py::test_bwrap_missing_is_a_failure_on_linux_and_a_warning_elsewhere -q"
 
 [[claim]]
 id = "the-package-version-is-the-released-version"
@@ -624,6 +624,11 @@ check = "python3 -m pytest tests/test_runner.py::test_a_sandboxed_reviewer_canno
 id = "the-reviewer-sandbox-needs-bwrap"
 text = "The sandbox fails rather than running unsandboxed when bwrap is absent."
 check = "python3 -m pytest tests/test_runner.py::test_the_sandbox_needs_bwrap -q"
+
+[[claim]]
+id = "a-review-is-refused-without-bwrap-unless-accepted"
+text = "A review refuses to run the reviewer unconfined when bwrap is absent and no opt-out was passed."
+check = "python3 -m pytest tests/test_cli.py::test_a_review_refuses_when_bwrap_is_absent_without_an_opt_out -q"
 
 [[claim]]
 id = "the-reviewer-sandbox-defaults-on-when-bwrap-exists"
@@ -1330,7 +1335,7 @@ falsifier = "single-sample-opt-in-ignored"
 
 [[claim]]
 id = "the-shipped-gate-runs-the-one-gated-system"
-text = "The CI gate runs x86_64-linux, keeps aarch64-linux declared, and names the edit that enables the arm leg."
+text = "The CI gate runs x86_64-linux, the flake declares that one system, and gate.yml names the edit that would restore the arm leg."
 check = "python3 -m pytest tests/test_governance.py::test_the_gate_runs_x86_64_and_documents_how_to_add_arm -q"
 
 [[claim]]
