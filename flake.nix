@@ -10,11 +10,17 @@
   inputs.nix-best-practices.url = "github:rokokol/nix-best-practices-skill";
   inputs.nix-best-practices.inputs.nixpkgs.follows = "nixpkgs";
 
+  # Hygiene hooks. Its nixpkgs follows this one, so the hooks run against the same
+  # package set as everything else rather than dragging a second revision in.
+  inputs.git-hooks.url = "github:cachix/git-hooks.nix";
+  inputs.git-hooks.inputs.nixpkgs.follows = "nixpkgs";
+
   outputs =
     {
       self,
       nixpkgs,
       nix-best-practices,
+      git-hooks,
     }:
     let
       inherit (nixpkgs) lib;
@@ -585,5 +591,42 @@
       });
 
       formatter = each (pkgs: pkgs.nixfmt-rfc-style);
+
+      # Hygiene hooks, and only hygiene. Everything this repository checks that needs
+      # to know what the repository *is* -- the claim registry, the mutation campaign,
+      # the differential, the OpenSpec state -- stays in `checks`, because a hook
+      # cannot express it and moving it would lose the message that explains a failure.
+      #
+      # What is here is the property of a file or a commit: line endings, trailing
+      # space, a final newline, a conflict marker, a name that collides on a
+      # case-insensitive filesystem, a private key, a large blob.
+      #
+      # Built with `pre-commit-hooks.lib` rather than the flakeModule: this flake does
+      # not use flake-parts, and the library provides the same hooks without requiring
+      # a conversion first.
+      pre-commit-check = nixpkgs.lib.genAttrs systems (
+        system:
+        git-hooks.lib.${system}.run {
+          src = self;
+          hooks = {
+            # Note the plurals: the catalogue renames several hooks relative to
+            # pre-commit upstream, and a wrong name reads as a missing option rather
+            # than a typo ("entry was accessed but has no value defined").
+            mixed-line-endings = {
+              enable = true;
+              args = [ "--fix=lf" ];
+            };
+            trim-trailing-whitespace.enable = true;
+            end-of-file-fixer.enable = true;
+            check-merge-conflicts.enable = true;
+            check-case-conflicts.enable = true;
+            detect-private-keys.enable = true;
+            check-added-large-files = {
+              enable = true;
+              args = [ "--maxkb=512" ];
+            };
+          };
+        }
+      );
     };
 }
