@@ -154,7 +154,7 @@ nix develop -c python -m pytest -q
 nix develop -c mypy src
 nix develop -c pyright
 nix flake check
-./bin/council-verify --check docs/CLAIMS.md
+nix develop -c ./bin/council-verify --check docs/CLAIMS.md
 ```
 
 The architecture gate is `tests/test_architecture.py`; the kernel decisions are

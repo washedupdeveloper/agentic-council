@@ -724,7 +724,7 @@ nix develop -c mypy src
 nix develop -c pyright
 nix develop -c ruff check --select F,E9 src tools tests
 nix flake check
-./bin/council-verify --check docs/CLAIMS.md
+nix develop -c ./bin/council-verify --check docs/CLAIMS.md
 ```
 
 ## How to keep this file current
