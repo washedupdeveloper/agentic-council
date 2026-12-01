@@ -24,5 +24,3 @@ matrix.
 
 - **WHEN** a local `nix flake check` omits a declared system
 - **THEN** the result names the omission and does not claim that system
-
-

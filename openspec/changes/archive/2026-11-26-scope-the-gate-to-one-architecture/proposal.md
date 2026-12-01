@@ -32,4 +32,3 @@ evaluate for it. What changes is the claim — CI tests one system, and says so.
 
 - `.github/workflows/gate.yml`, `flake.nix`, `tests/test_governance.py`,
   `claims.toml`, `docs/CLAIMS.md`, `openspec/specs/delivery-gate/spec.md`
-

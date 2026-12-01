@@ -276,4 +276,3 @@ recorded in `docs/ADOPTION.md`.
   change it.
 - The `http` and `dom` proof kinds. Retrieval is caller-supplied context, and a
   browser claim is a `command` proof of the repository's own test.
-

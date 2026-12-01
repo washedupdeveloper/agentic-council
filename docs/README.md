@@ -126,4 +126,3 @@ Two documents were removed rather than left to drift. Both are in the history
 `fixtures/` is linked from this page, and every link on it resolves. Adding a
 document without indexing it fails the gate, and so does deleting one and leaving
 the link behind.
-
