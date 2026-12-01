@@ -72,13 +72,6 @@ process, not a monkeypatched function.
 | OUTPUT | `--keep` copy fails | — | CLEANUP → verdict exit | evidence left, path printed |
 | OUTPUT | normal | — | CLEANUP → EXIT 0/1/2 | evidence kept if asked |
 
-**Invalid transitions found**
-
-- `--plan` silently ignored `--sarif`/`--keep`/`--report`; fixed (M20).
-- `--plan` accepted an invalid `--run-id`; fixed (M20).
-- `pr` resolved `gh` before validating a run id; preflight now precedes bind.
-- A failed SARIF write returned 3 but leaked the ephemeral tree; fixed (M20).
-
 **Evidence:** `tests/test_cli.py::test_plan_refuses_outputs_it_cannot_write`,
 `tests/test_cli.py::test_an_invalid_run_id_is_refused_before_a_run`,
 `tests/test_cli.py::test_a_json_read_failure_removes_the_ephemeral_tree`.
@@ -116,26 +109,6 @@ process, not a monkeypatched function.
 | PROMPT_BUILT | `render` | missing placeholder | REFUSED | exit 3 |
 | PROMPT_BUILT | — | valid | PREPARED | prompt bytes/digest |
 
-**Invalid transitions found**
-
-- Unknown `--base` reached a traceback because `BaseError` was a plain
-  `ValueError`; now `ReviewError`, exit 3 (`test_an_unknown_base_is_refused`).
-- A directory/non-UTF-8 prompt reached a traceback; now refused
-  (`test_a_prompt_directory_is_refused`, `test_a_non_utf8_prompt_is_refused`).
-- A custom prompt without placeholders reached `render` as a traceback; now
-  `the reviewer prompt is not usable` (`test_a_prompt_without_placeholders_is_refused`).
-- An empty diff was sent to the model; now refused
-  (`test_an_empty_change_is_refused`).
-- Non-UTF-8 tracked content crashed `prompt.encode("utf-8")`; now sanitized
-  (`test_a_tracked_file_with_invalid_utf8_is_reviewable`).
-- An untracked symlink was followed outside the repository; now named and
-  skipped (`test_an_untracked_symlink_is_named_not_followed`).
-- A malformed `council.toml` was read after git, prompt and context work; now
-  loaded first (`test_malformed_config_is_found_before_the_reviewer`). A missing
-  prompt or an empty change no longer triggers a context fetch
-  (`test_a_missing_prompt_is_found_before_a_context_fetch`,
-  `test_an_empty_change_is_found_before_a_context_fetch`).
-
 ## M3 — Slicing and units
 
 **States:** `UNSLICED`, `SLICED`, `UNIT_FITS`, `HUNK_FITS`, `WINDOW`,
@@ -165,18 +138,6 @@ process, not a monkeypatched function.
 | SLICED | hunk too large | depth 0 fits nothing | WINDOW | one unit per line window |
 | SLICED | hunk too large | windows off or over `--max-windows` | UNIT_TOO_LARGE | `PromptTooLarge(windows=N)` |
 | SLICED | no sections | — | REFUSED | “no reviewable file section” |
-
-**Invalid transitions found**
-
-- A refactor moved slicing into `_prepare`; the old `slicing-disabled` mutation
-  no longer changed behaviour. Retargeted (M17).
-- A change with only a mode/rename/binary section can produce no units; now a
-  named refusal rather than an empty review.
-- A finding reported outside its unit’s ranges is attributed to the unit that
-  reported it, not to a unit whose ranges happen to contain the line: `units[]`
-  counts what each unit said, and the merge keeps the finding under
-  claim, `(file, line, normalized claim)`, with the most blocking dimension any
-  sample used (M29). It stays visible in `findings[]` either way.
 
 **Evidence:** `tests/test_run.py::test_a_plan_is_one_prompt_when_it_fits`,
 `test_a_plan_names_the_units_and_writes_nothing`,
@@ -218,21 +179,6 @@ process, not a monkeypatched function.
 | AUTO_3 | all present, one key | — | AGREED | three samples |
 | AUTO_3 | missing/varies | — | DISAGREED/UNKNOWN | `agreement` null if missing |
 
-**Invalid transitions found**
-
-- Auto-sampling filtered `None` keys and could report `agreement: true` with
-  only one usable sample. Fixed by setting `agreement = None` if any sample
-  lacks output (`test_a_failed_sample_does_not_count_as_agreement`).
-- A failed sample on a `FAIL` verdict was invisible in `reason`; fixed by
-  naming it there (`test_a_missing_sample_does_not_soften_a_real_failure`).
-- `ReviewerMissing` was an `OSError`, so it was retried twice and became
-  `INCOMPLETE`; fixed by the fatal subclass
-  (`test_a_missing_reviewer_is_not_retried`).
-- Non-UTF-8 reviewer output crashed the decoder; fixed by replacement and a
-  failed sample (`test_a_non_utf8_answer_is_replaced_not_a_crash`).
-- A stream `result` with empty text discarded earlier `text` events; fixed
-  (`test_a_stream_result_with_empty_text_falls_back_to_text_events`).
-
 ## M5 — Transport
 
 **States:** `PLAIN_START`, `STREAM_START`, `RUNNING`, `SILENT`, `DEADLINE`,
@@ -266,17 +212,6 @@ process, not a monkeypatched function.
 | RUNNING | child holds pipe | parent killed | KILLED group | reader unblocked |
 | RUNNING | no answer | — | EMPTY | OSError, retry |
 
-**Invalid transitions found**
-
-- A wrapper’s `sleep` held the pipe after the parent died; fixed by session +
-  process-group kill (earlier milestone).
-- Non-UTF-8 output crashed Python’s text decoder; fixed with `errors="replace"`.
-- An empty `result.text` overrode usable text events; fixed.
-
-**Residual:** `bwrap` can disappear between preflight and the first sample; the
-sample then fails as `OSError` and becomes `INCOMPLETE` rather than a start
-failure. The race is narrow and recorded rather than hidden.
-
 ## M6 — Adjudication and verdict
 
 **States:** `MERGED`, `PROOF_RUNNING`, `PROVEN`, `REFUTED`, `UNRUNNABLE`,
@@ -309,17 +244,6 @@ failure. The race is narrow and recorded rather than hidden.
 | RESULT_FAIL | failed sample | — | RESULT_FAIL | sample appended to reason |
 | RESULT_PASS | unreviewed unit | sliced | RESULT_INCOMPLETE | unit named |
 | RESULT_FAIL | unreviewed unit | sliced | RESULT_FAIL | unit appended to reason |
-
-**Invalid transitions found**
-
-- JSON Pointer `/-1` was accepted as a list index, so a proof could be
-  `PROVEN` or `REFUTED` against the wrong element; now `UNRUNNABLE`
-  (`test_json_pointer_rejects_a_negative_index`). `/01` likewise
-  (`test_json_pointer_rejects_a_leading_zero`).
-- A failed sample on a `FAIL` was not named in `reason`; fixed.
-- `adjudicate` with zero proofs would say `REFUTED`; the schema requires one
-  proof, so the CLI cannot reach it. An API caller can; the state is
-  documented rather than silently called “clean”.
 
 ## M7 — Run persistence
 
@@ -388,17 +312,6 @@ fully race-free implementation needs `openat`/`O_NOFOLLOW`-style primitives.
 | any | no keep | — | REMOVED | `rmtree` |
 | any | rmtree fails | — | EVIDENCE_LEFT | path printed |
 
-**Invalid transitions found**
-
-- `--keep` used `copytree(dirs_exist_ok=True)` and could merge two runs into one
-  evidence directory; now refuses an existing target
-  (`test_keep_refuses_an_existing_target`).
-- `--keep` inside the run could recurse; now refused.
-- A SARIF write failure returned 3 without cleanup; now cleaned (M20).
-
-**Residual:** a copy that fails halfway can leave a partial `--keep` target; the
-source evidence remains and the error names both paths.
-
 ## M9 — Proof execution
 
 **States:** `REQUESTED`, `VALIDATED`, `RUNNING`, `PROVEN`, `REFUTED`,
@@ -426,20 +339,6 @@ source evidence remains and the error names both paths.
 | RUNNING | bwrap missing | — | UNRUNNABLE | install hint |
 | RUNNING | exception | — | UNRUNNABLE | “crashed” detail |
 
-**Invalid transitions found**
-
-- `present`/`json` on a FIFO would block forever in `read_text`; `_path_param`
-  now requires a regular file (`test_present_refuses_a_fifo_without_opening_it`).
-- JSON Pointer negative/leading-zero indexes resolved to real elements; fixed.
-- A proof exception escaped `run_proof`; now `UNRUNNABLE`
-  (`test_a_proof_that_crashes_is_unrunnable`).
-- `absent` followed a symlink out of the repo; now skipped
-  (`test_absent_does_not_follow_a_symlink_out_of_the_repository`).
-
-**Residual:** a catastrophic regex in `absent` has no timeout; a huge file/JSON
-is read into memory; a file can be swapped to a symlink between `lstat` and
-`read`. These are bounded-input/TOCTOU risks, not silent verdict changes.
-
 ## M10 — Pull request
 
 **States:** `NO_GH`, `RESOLVED`, `VERIFIED`, `BOUND`, `REVIEWING`, `DONE`,
@@ -465,20 +364,6 @@ is read into memory; a file can be swapped to a symlink between `lstat` and
 | VERIFIED | review/plan | — | BOUND/REVIEWING | base set |
 | REVIEWING | verdict | — | DONE | PR identity in evidence |
 
-**Invalid transitions found**
-
-- `gh` had no timeout and an `OSError`/timeout could traceback; now a 30 s
-  timeout and `ReviewError`.
-- `gh` output invalid UTF-8 now becomes a named failure.
-- `pr` preflight ran after `gh`; an invalid run id could cause a network call
-  before being refused. Preflight now precedes bind.
-
-**Residual:** verify-then-review is a check, not a lock. Another process can
-modify the worktree between `verify_checkout` and `_prepare`, and the review
-would include that edit. The evidence records `diff_sha256` and `worktree:
-true`; a fully race-free PR review would snapshot the commit into a temporary
-worktree.
-
 ## M11 — Init and doctor
 
 **States for init:** `GITIGNORE_ABSENT`, `PRESENT`, `IGNORED`, `SYMLINK`,
@@ -503,16 +388,6 @@ worktree.
 | CHECKING | profile answers | non-empty | OK | detail |
 | CHECKING | profile empty/raises | — | FAIL | exit 1 |
 
-**Invalid transitions found**
-
-- Symlink/FIFO/directory/non-UTF-8 `.gitignore` used to traceback; now
-  `ReviewError` (tests in `test_repo.py`).
-- Empty probe answer counted as OK; now `FAIL` (`test_a_profile_that_returns_nothing_is_a_failure`).
-
-**Residual:** two concurrent `init` processes that both see an absent
-`.gitignore` can append the line twice; the file remains valid and idempotent
-afterwards. A lock would close it.
-
 ## M12 — Configuration and policy
 
 **States:** `DEFAULT`, `LOADED`, `INVALID`.
@@ -536,15 +411,6 @@ afterwards. A lock would close it.
 | DEFAULT | file parses | valid keys | LOADED | narrowed policy |
 | LOADED | unknown key/type | — | INVALID | `ConfigError` |
 | INVALID | — | — | REFUSED | exit 3 before model |
-
-**Invalid transitions found**
-
-- Malformed TOML, a directory, non-UTF-8, and a FIFO used to traceback or block;
-  now `ConfigError` (`test_malformed_toml_is_a_config_error`,
-  `test_a_directory_is_a_config_error`, `test_a_non_utf8_config_is_a_config_error`).
-- `timeout = true` was accepted as `1`; now refused.
-- A broken symlink silently meant “missing”; now an error. A symlink to an
-  existing file is refused too (`test_a_symlinked_config_is_refused`).
 
 ## M13 — Baseline and gate
 
@@ -582,19 +448,6 @@ after the evidence verdict.
 | MATCHED | all blocking proven suppressed | evidence not missing | GATED | exit 0, `evidence_verdict` retained |
 | MATCHED | other proven/new finding | — | GATED | exit 1 |
 | MATCHED | open finding/sample | — | GATED | exit 2 |
-
-**Invalid transitions found**
-
-- A PR could edit its own baseline and hide a new finding; now `ci`/`pr` read
-  the base blob and a changed baseline is refused
-  (`test_a_baseline_cannot_be_edited_by_the_diff_it_judges`).
-- An expired entry still suppressed; now it is reported and does not suppress
-  (`test_an_expired_entry_does_not_suppress`).
-- A severity escalation kept the old fingerprint; severity is now part of it
-  (`test_a_severity_escalation_is_not_covered_by_an_old_baseline`).
-- Missing evidence could be mistaken for a baseline candidate; only `PROVEN`
-  blocking findings are considered (`test_an_unsettled_finding_cannot_be_suppressed`,
-  `test_an_unrunnable_finding_cannot_be_suppressed`).
 
 ## M14 — Scope and staged review
 
@@ -635,15 +488,6 @@ the decision to the parsed diff before any prompt or context work.
 | SCOPED | no kept section | included paths empty | EMPTY_SCOPE | exit 3; names ignored files |
 | SCOPED | kept section | — | SCOPED | prompt built from filtered patch |
 | SCOPED | baseline path changed | unfiltered diff | REFUSED | exit 3 unless allowed |
-
-**Invalid transitions found**
-
-- An include list with no match could have become an empty review; it is now a
-  start failure (`test_a_scope_that_removes_everything_is_a_start_failure`).
-- Filtering the patch before the baseline guard could have hidden an edit to the
-  baseline; the guard now sees the unfiltered diff.
-- A staged review that used the working-tree diff would include unstaged edits;
-  the source is `git diff --cached` (`test_staged_diff_reads_only_the_index`).
 
 ## Confirmed issues, priority, grouping, status
 

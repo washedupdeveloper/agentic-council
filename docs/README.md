@@ -120,6 +120,22 @@ Two documents were removed rather than left to drift. Both are in the history
   held 211, which is exactly the drift this repository refuses everywhere else.
   The state is not a document; it is `nix flake check`.
 
+## What belongs in a doc
+
+A page earns its place by being **specific and checkable**: which file, which
+command, which failure. Three things are refused.
+
+- **History.** "It was false", "fixed (M20)", "the earlier claim" — `git log` is
+  the record. `STATE-MACHINES.md` carried 156 such lines across thirteen blocks.
+- **Restated counts.** A number in prose is a moving piece nobody maintains; the
+  four in `FOUNDATIONS.md` had drifted. `claims.toml` is the registry, and
+  `nix flake check` is the state.
+- **A second copy of a registry.** `ARCHITECTURE.md` listed thirty claims that
+  `claims.toml` already executes, and the same row twice.
+
+The exception is a **gotcha**: the thing that costs a day if it is unstated. Those
+are kept at whatever length they need.
+
 ## How this page stays true
 
 `tests/test_docs_index.py` checks both directions: every Markdown file outside
