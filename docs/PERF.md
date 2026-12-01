@@ -103,6 +103,6 @@ Timing a step: `/usr/bin/time` is not installed here; use
 Three partitions, each a separate Nix check, all of which must pass. Splitting can only
 turn a green gate red -- never the other way -- because a test that passes alone but needs
 another file's side effect becomes a failure, not a quieter proof. The partitions are data
-in `flake.nix`, and an evaluation-time assertion proves they name every `tests/**/test_*.py`
+in `nix/checks.nix`, and an evaluation-time assertion proves they name every `tests/**/test_*.py`
 exactly once; a file dropped from all three would stop the flake from evaluating rather
 than from running.

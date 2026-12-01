@@ -5,8 +5,9 @@ alternative it rejects, what would make it wrong, and where in the tree it
 lives. The last section is the list of things this page cannot defend, which is
 the part worth reading first if you are deciding whether to trust the tool.
 
-Numbers in this page are current for this checkout: 49 modules, 6,475 lines
-under `src/council`, 50 test files, 234 claims, 73 falsifiers, 64 mutations.
+Counts are not restated here: they drift, and a page that restates them
+becomes the drift it claims to refuse. The registry is `claims.toml`; the state is
+`nix flake check`.
 
 ---
 
@@ -158,10 +159,10 @@ what would work is a bug, not a stance.
 
 ## 7. The tool must be able to fail its own tests
 
-**Decision.** 234 claims, each naming a command that decides it, 73 of them
-naming a *falsifier*; 64 mutations of the rules the claims protect, run against a
-copy of the source, with the requirement that every mutation break at least one
-claim and every declared falsifier break its own.
+**Decision.** Every claim names a command that decides it, and the ones a mutant
+could silently break name a *falsifier*. Mutations of the rules the claims protect
+run against a copy of the source, with the requirement that every mutation break
+at least one claim and every declared falsifier break its own.
 
 **Alternative rejected.** Coverage. A line can be executed by a test that asserts
 nothing about it. A mutation that survives is a rule nobody is checking, which is
