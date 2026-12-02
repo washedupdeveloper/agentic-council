@@ -35,8 +35,6 @@ fails the gate when one exists.
 | [`../src/council/prompts/reviewer.md`](../src/council/prompts/reviewer.md) | the reviewer prompt: what the model is asked, the six proof kinds, and the shape of the answer it must return |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | what changed, by release |
 | [`ADOPTION.md`](ADOPTION.md) | the `pypa/sampleproject` adoption run: the evidence that the tool works on a repository that is not this one |
-| [`UNTANGLE.md`](UNTANGLE.md) | the decision log of the first refactor: problems found, what moved, what is still owed |
-| [`UNTANGLE2.md`](UNTANGLE2.md) | the second pass: the five-parser diff grammar, the run ledger, the comment ruling, and the two moves it left |
 | [`UPSTREAM.md`](UPSTREAM.md) | defects in dependencies that the gate routes around: what we do instead, the measurements, and when to re-check |
 | [`PERF.md`](PERF.md) | what the gate costs and why: the measured shape of the campaign, what moved, and what was measured and rejected |
 | [`sdd.md`](sdd.md) | how a change is authored: the loop, what the gate enforces, and the testing contract that makes a spec real |
