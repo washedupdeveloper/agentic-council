@@ -119,6 +119,13 @@ any sample.
 unsandboxed, treat a timeout as a pass. Each makes the output cheaper to obtain and
 worth less.
 
+**Substrate.** The boundary is `bwrap`, not a virtual machine: a spawn measures 5.82 ms
+median over 40 runs, where a `microvm.nix` guest took 6.70 s to reach a service. It is a
+provenance boundary — the repository readable, the user's home not — and not a containment
+claim; `COMPARISON.md` lists "a sandbox is a complete security boundary" among the
+non-claims. A boundary slow enough to be bypassed proves nothing, and the pipeline runs
+tens of proofs per review.
+
 **Wrong if.** Refusal is the common case; the tool becomes unusable and people
 route around it. So a refusal must name the cost and the way out —
 `--max-prompt-bytes`, `--window-large-files`, `--base` — and that is why the
