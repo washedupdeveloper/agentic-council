@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=83"]
+requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -12,17 +12,17 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = [
-  "hypothesis>=6.170.15",
-  "PyYAML>=6.0",
+  "hypothesis>=6.170.17",
+  "PyYAML>=6.0.4",
   "mypy>=2.4.1",
   "pytest>=9.2.0",
   "mcp>=2.3.0,<3",
-  "agent-client-protocol>=1.0.0,<2",
+  "agent-client-protocol>=1.1.0,<2",
 ]
 mcp = ["mcp>=2.3.0,<3"]
-acp = ["agent-client-protocol>=1.0.0,<2"]
+acp = ["agent-client-protocol>=1.1.0,<2"]
 direct = []
-server = ["mcp>=2.3.0,<3", "agent-client-protocol>=1.0.0,<2"]
+server = ["mcp>=2.3.0,<3", "agent-client-protocol>=1.1.0,<2"]
 
 [project.scripts]
 council = "council.cli:main"
