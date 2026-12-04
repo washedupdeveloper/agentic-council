@@ -154,3 +154,21 @@ A whole-repo review runs for tens of minutes and outlives the turn that started 
 - Never hardcode a machine path.
 - Never review an unanchored directory: a session with no project has the home as its cwd.
 
+
+## When the verdict is INCOMPLETE
+
+`INCOMPLETE` is not a review of your diff — it means the review did not happen. Read the
+`reason` before reading the code.
+
+- `sample(s) N returned nothing usable ... returned an empty answer` is the reviewer model,
+  not the prompt and not the change. Point the adapter at a model that answers: with
+  `--agent direct` that is `COUNCIL_DIRECT_MODEL=<model>` plus `COUNCIL_DIRECT_API_KEY`, and
+  the endpoint defaults to the surplus gateway. The identical prompt returned empty from one
+  model and a full verdict from another in the same session.
+- `council doctor --agent <name>` settles the harness in one line: it reports whether the
+  executable is present and whether the agent answered, with its latency.
+- `--keep <dir>` preserves `sample-*.json` and `verdict.json` so the raw answer is readable.
+  A bare `--keep` is an argument error, and without it the run is ephemeral and deleted.
+- A run that ends INCOMPLETE exits 2. It must never be read as a pass: it is the tool
+  refusing to synthesise a verdict it did not measure, which is the behaviour you want.
+
