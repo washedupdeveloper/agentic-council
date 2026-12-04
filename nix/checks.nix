@@ -93,6 +93,7 @@ let
       "tests/test_rules.py"
       "tests/test_sample.py"
       "tests/test_server_cli.py"
+      "tests/test_skip_specs.py"
       "tests/test_strength.py"
       "tests/test_temp_roots.py"
       "tests/test_verdict.py"
