@@ -73,7 +73,7 @@ This table is the index: one row per archived change, and the decision it settle
 | 2026-11-29 | [`close-arm64-in-the-council`](../openspec/changes/archive/2026-11-29-close-arm64-in-the-council/design.md) | Declare only the platform the gate runs; arm64 and Darwin are closed, not pending |
 | 2026-12-02 | [`2026-12-02-docs-prose-pass`](../openspec/changes/archive/2026-12-02-docs-prose-pass/design.md) | History-only pages are deleted, not compressed; a shorter account of a past tree is still a past tree |
 | 2026-12-02 | [`2026-12-02-docs-comparison-scope`](../openspec/changes/archive/2026-12-02-docs-comparison-scope/design.md) | A comparison compares; it points at the contract rather than restating it a third time |
-| 2026-12-02 | [`2026-12-02-gate-the-skip-justification`](../openspec/changes/archive/2026-12-02-gate-the-skip-justification/design.md) | A flag that turns off a requirement must state why, and an open change is where that is checked |
+| 2026-12-04 | [`2026-12-04-gate-the-skip-justification`](../openspec/changes/archive/2026-12-04-gate-the-skip-justification/design.md) | A flag that turns off a requirement must state why, and an open change is where that is checked |
 | 2026-12-03 | [`record-sandbox-substrate-decision`](../openspec/changes/archive/2026-12-03-record-sandbox-substrate-decision/design.md) | A 5.82 ms bwrap spawn stays; a microVM boots in seconds and would be bypassed |
 
 An open change is not listed here; it is in `openspec/changes/`. A decision that outlives
