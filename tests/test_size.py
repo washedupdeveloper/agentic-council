@@ -25,7 +25,10 @@ SOURCE = Path(__file__).resolve().parent.parent / "src" / "council"
 # The ratchet moves only when the line count moves, and this is the line that says so.
 # 7142: refusing an unsandboxed review. The three-state resolution and the comment
 # that explains why two states were a defect cost 17 lines; nothing else did.
-SOURCE_LIMIT = 7142
+# 7194: the [reviewer] section. A vendor endpoint and a model were baked into the
+# direct adapter; they are now optional configuration, and the parser that types
+# them is 52 lines. The endpoint default is gone, not moved.
+SOURCE_LIMIT = 7194
 MODULE_LIMIT = 50
 
 

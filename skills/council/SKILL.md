@@ -116,3 +116,58 @@ does not exist, the run is broken, not merely incomplete.
 - There is no score. Do not invent a threshold, an average, or a percentage.
 - A refusal is actionable: it names the budget, the window count, or the base
   that would let the review run. Report that, not "the tool failed".
+
+## Long runs
+
+A whole-repo review runs for tens of minutes and outlives the turn that started it.
+
+- Launch it detached and return: `setsid nohup … > run.log 2>&1 < /dev/null &`. A tracked
+  background job is killed at turn end, leaving a partial sample set and no verdict.
+- Poll, do not wait: `pgrep`, `tail run.log`, `ls .council/runs/<id>`. An empty run directory
+  means in progress, not failed.
+- The completion signal is `verdict.json`, never a foreground timeout. When a wait expires the
+  run is usually still working.
+- When the agent's shell is Windows and the repository is in WSL, pass a script file rather
+  than `bash -c` — a fish login shell eats the payload and still exits 0 — and detach inside
+  the distro, not on the host.
+
+## Acting on a verdict
+
+- Reproduce before acting: run the finding's own proof, or read the call path it names. The
+  usual survivors are an unreachable branch, pre-existing behaviour the diff never touched,
+  and a real gap.
+- A quotation proves the line exists, not that the claim is right. A refutation is evidence
+  only when the whole subject was in the reviewer's prompt; otherwise it is a statement about
+  the excerpt, and the finding is owed a read.
+- Re-cluster before quoting a number. Ids restart per dimension, so `security/GEN-0001` and
+  `correctness/GEN-0001` are different claims, and the blocking list counts entries, not
+  problems.
+- Reject a wrong finding in the commit, not in silence: what was claimed, what the
+  reproduction returned, and why no edit followed.
+- A run is sandboxed only if the field that records it says so. The absence of a flag is not
+  evidence.
+
+## Hard rules
+
+- Never invent findings for a reviewer that failed or returned nothing valid.
+- Never invent a tool result. A proof that could not run is `UNRUNNABLE`, not `REFUTED`.
+- Never hardcode a machine path.
+- Never review an unanchored directory: a session with no project has the home as its cwd.
+
+
+## When the verdict is INCOMPLETE
+
+`INCOMPLETE` is not a review of your diff — it means the review did not happen. Read the
+`reason` before reading the code.
+
+- `sample(s) N returned nothing usable ... returned an empty answer` is the reviewer model,
+  not the prompt and not the change. Point the adapter at a model that answers: with
+  `--agent direct` that is `COUNCIL_DIRECT_MODEL=<model>` plus `COUNCIL_DIRECT_API_KEY`, and
+  the endpoint defaults to the surplus gateway. The identical prompt returned empty from one
+  model and a full verdict from another in the same session.
+- `council doctor --agent <name>` settles the harness in one line: it reports whether the
+  executable is present and whether the agent answered, with its latency.
+- `--keep <dir>` preserves `sample-*.json` and `verdict.json` so the raw answer is readable.
+  A bare `--keep` is an argument error, and without it the run is ephemeral and deleted.
+- A run that ends INCOMPLETE exits 2. It must never be read as a pass: it is the tool
+  refusing to synthesise a verdict it did not measure, which is the behaviour you want.

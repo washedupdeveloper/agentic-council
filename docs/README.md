@@ -35,8 +35,6 @@ fails the gate when one exists.
 | [`../src/council/prompts/reviewer.md`](../src/council/prompts/reviewer.md) | the reviewer prompt: what the model is asked, the six proof kinds, and the shape of the answer it must return |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | what changed, by release |
 | [`ADOPTION.md`](ADOPTION.md) | the `pypa/sampleproject` adoption run: the evidence that the tool works on a repository that is not this one |
-| [`UNTANGLE.md`](UNTANGLE.md) | the decision log of the first refactor: problems found, what moved, what is still owed |
-| [`UNTANGLE2.md`](UNTANGLE2.md) | the second pass: the five-parser diff grammar, the run ledger, the comment ruling, and the two moves it left |
 | [`UPSTREAM.md`](UPSTREAM.md) | defects in dependencies that the gate routes around: what we do instead, the measurements, and when to re-check |
 | [`PERF.md`](PERF.md) | what the gate costs and why: the measured shape of the campaign, what moved, and what was measured and rejected |
 | [`sdd.md`](sdd.md) | how a change is authored: the loop, what the gate enforces, and the testing contract that makes a spec real |
@@ -73,6 +71,11 @@ This table is the index: one row per archived change, and the decision it settle
 | 2026-11-28 | [`gate-the-spec-entry`](../openspec/changes/archive/2026-11-28-gate-the-spec-entry/design.md) | A code edit names the change that carries it; a trailer excuses its own commit, never a bundle |
 | 2026-11-29 | [`refuse-an-unsandboxed-review`](../openspec/changes/archive/2026-11-29-refuse-an-unsandboxed-review/design.md) | An unconfined review is requested, never inherited; the absence of a flag is not an opt-out |
 | 2026-11-29 | [`close-arm64-in-the-council`](../openspec/changes/archive/2026-11-29-close-arm64-in-the-council/design.md) | Declare only the platform the gate runs; arm64 and Darwin are closed, not pending |
+| 2026-12-02 | [`2026-12-02-docs-prose-pass`](../openspec/changes/archive/2026-12-02-docs-prose-pass/design.md) | History-only pages are deleted, not compressed; a shorter account of a past tree is still a past tree |
+| 2026-12-02 | [`2026-12-02-docs-comparison-scope`](../openspec/changes/archive/2026-12-02-docs-comparison-scope/design.md) | A comparison compares; it points at the contract rather than restating it a third time |
+| 2026-12-04 | [`2026-12-04-gate-the-skip-justification`](../openspec/changes/archive/2026-12-04-gate-the-skip-justification/design.md) | A flag that turns off a requirement must state why, and an open change is where that is checked |
+| 2026-12-03 | [`record-sandbox-substrate-decision`](../openspec/changes/archive/2026-12-03-record-sandbox-substrate-decision/design.md) | A 5.82 ms bwrap spawn stays; a microVM boots in seconds and would be bypassed |
+| 2026-12-06 | [`2026-12-06-name-the-instrument`](../openspec/changes/archive/2026-12-06-name-the-instrument/design.md) | No default endpoint and no default model: the identity hashes both, so a default would certify a comparison it cannot support |
 
 An open change is not listed here; it is in `openspec/changes/`. A decision that outlives
 its change and has no change to live in belongs in a short ADR instead, which this
@@ -120,10 +123,25 @@ Two documents were removed rather than left to drift. Both are in the history
   held 211, which is exactly the drift this repository refuses everywhere else.
   The state is not a document; it is `nix flake check`.
 
+## What belongs in a doc
+
+A page earns its place by being **specific and checkable**: which file, which
+command, which failure. Three things are refused.
+
+- **History.** "It was false", "fixed (M20)", "the earlier claim" — `git log` is
+  the record. `STATE-MACHINES.md` carried 156 such lines across thirteen blocks.
+- **Restated counts.** A number in prose is a moving piece nobody maintains; the
+  four in `FOUNDATIONS.md` had drifted. `claims.toml` is the registry, and
+  `nix flake check` is the state.
+- **A second copy of a registry.** `ARCHITECTURE.md` listed thirty claims that
+  `claims.toml` already executes, and the same row twice.
+
+The exception is a **gotcha**: the thing that costs a day if it is unstated. Those
+are kept at whatever length they need.
+
 ## How this page stays true
 
 `tests/test_docs_index.py` checks both directions: every Markdown file outside
 `fixtures/` is linked from this page, and every link on it resolves. Adding a
 document without indexing it fails the gate, and so does deleting one and leaving
 the link behind.
-

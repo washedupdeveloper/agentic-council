@@ -23,6 +23,18 @@ def read(path: str) -> str:
     return (ROOT / path).read_text(encoding="utf-8")
 
 
+
+def read_flake() -> str:
+    """The flake's definition, wherever it is split.
+
+    The outputs live in `nix/*.nix` so that a later framework is an addition to
+    `imports` rather than a rewrite of `flake.nix`. A test that greps `flake.nix`
+    alone would still pass after the split — it would find nothing and assert on
+    nothing — so these tests read the concatenation.
+    """
+    parts = [read("flake.nix")]
+    parts += [read(str(p.relative_to(ROOT))) for p in sorted((ROOT / "nix").glob("*.nix"))]
+    return "\n".join(parts)
 def _binding(flake: str, name: str) -> str:
     match = re.search(rf"^\s*{name}\s*=\s*(.*?);\s*$", flake, re.S | re.M)
     assert match is not None, f"{name} is not bound in flake.nix"
@@ -32,7 +44,7 @@ def _binding(flake: str, name: str) -> str:
 def resolve(name: str, flake: str | None = None, seen: tuple[str, ...] = ()) -> set[str]:
     """Every path a scope names, following `++` composition."""
     assert name not in seen, f"cycle: {name}"
-    flake = flake if flake is not None else read("flake.nix")
+    flake = flake if flake is not None else read_flake()
     body = _binding(flake, name)
     paths = set(re.findall(r'"([^"]+)"', body))
     for identifier in SCOPES:
@@ -52,7 +64,7 @@ def check_scopes() -> dict[str, set[str]]:
     The argument may be parenthesised and wrapped across lines, so identifiers are
     extracted from the expression rather than assumed to be a single token.
     """
-    flake = read("flake.nix")
+    flake = read_flake()
     found = _ARGUMENT.findall(flake)
     assert found, "no mkCheck calls found"
     result: dict[str, set[str]] = {}

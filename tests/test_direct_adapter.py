@@ -51,12 +51,14 @@ class ConfigTests(unittest.TestCase):
             {
                 "COUNCIL_DIRECT_MODEL": "claude-fable-5.2",
                 "COUNCIL_DIRECT_API_KEY": "k",
+                "COUNCIL_DIRECT_BASE_URL": "https://api.example.test/v1",
                 "COUNCIL_DIRECT_MAX_TOKENS": "4096",
             }
         )
         self.assertEqual(parsed.model, "claude-fable-5.2")
         self.assertEqual(parsed.max_tokens, 4096)
-        self.assertTrue(parsed.base_url.startswith("https://api.surplusintelligence.ai"))
+        with self.assertRaises(ReviewerMissing):
+            config_from_env({"COUNCIL_DIRECT_API_KEY": "k"})
 
     def test_bad_max_tokens_is_a_config_error(self) -> None:
         with self.assertRaises(ReviewerMissing):
@@ -64,6 +66,7 @@ class ConfigTests(unittest.TestCase):
                 {
                     "COUNCIL_DIRECT_MODEL": "m",
                     "COUNCIL_DIRECT_API_KEY": "k",
+                    "COUNCIL_DIRECT_BASE_URL": "https://api.example.test/v1",
                     "COUNCIL_DIRECT_MAX_TOKENS": "many",
                 }
             )
@@ -74,6 +77,7 @@ class ConfigTests(unittest.TestCase):
             {
                 "COUNCIL_DIRECT_MODEL": "m",
                 "COUNCIL_DIRECT_API_KEY": "k",
+                "COUNCIL_DIRECT_BASE_URL": "https://api.example.test/v1",
                 "COUNCIL_DIRECT_TEMPERATURE": "0.7",
             }
         )
@@ -83,6 +87,7 @@ class ConfigTests(unittest.TestCase):
                 {
                     "COUNCIL_DIRECT_MODEL": "m",
                     "COUNCIL_DIRECT_API_KEY": "k",
+                    "COUNCIL_DIRECT_BASE_URL": "https://api.example.test/v1",
                     "COUNCIL_DIRECT_TEMPERATURE": "3",
                 }
             )
@@ -91,6 +96,7 @@ class ConfigTests(unittest.TestCase):
                 {
                     "COUNCIL_DIRECT_MODEL": "m",
                     "COUNCIL_DIRECT_API_KEY": "k",
+                    "COUNCIL_DIRECT_BASE_URL": "https://api.example.test/v1",
                     "COUNCIL_DIRECT_TEMPERATURE": "hot",
                 }
             )

@@ -39,6 +39,23 @@ class Policy:
 
 DEFAULT_POLICY = Policy()
 
+REVIEWER_KEYS = frozenset({"agent", "profile", "model", "base_url"})
+
+
+@dataclass(frozen=True, slots=True)
+class Reviewer:
+    """Optional reviewer defaults. Empty means "let the adapter decide".
+
+    A model is never required here: the hermes adapter inherits the profile's
+    model, an ACP or MCP server names its own, and only the direct adapter needs
+    one -- which it asks for rather than inventing.
+    """
+
+    agent: str = ""
+    profile: str = ""
+    model: str = ""
+    base_url: str = ""
+
 
 @dataclass(frozen=True, slots=True)
 class Rule:
@@ -64,6 +81,7 @@ class Config:
     timeout: int = 120
     sandbox: bool = True
     rules: tuple[Rule, ...] = ()
+    reviewer: Reviewer = Reviewer()
 
 
 def parse(text: str, *, name: str = CONFIG_NAME,
@@ -74,11 +92,12 @@ def parse(text: str, *, name: str = CONFIG_NAME,
     except tomllib.TOMLDecodeError as exc:
         raise ConfigError(f"{name} is not valid TOML: {exc}") from exc
 
-    unknown = set(raw) - {"proofs", "rules"}
+    unknown = set(raw) - {"proofs", "rules", "reviewer"}
     if unknown:
         raise ConfigError(f"unknown key(s) in {name}: {', '.join(sorted(unknown))}")
 
     rules = _parse_rules(raw.get("rules", []), name)
+    reviewer = _parse_reviewer(raw.get("reviewer", {}), name)
 
     proofs = raw.get("proofs", {})
     if not isinstance(proofs, dict):
@@ -115,7 +134,7 @@ def parse(text: str, *, name: str = CONFIG_NAME,
             "[proofs].sandbox = false, but this runner requires the sandbox")
 
     return Config(allow=allow, timeout=timeout, sandbox=policy.sandbox or sandbox,
-                  rules=rules)
+                  rules=rules, reviewer=reviewer)
 
 
 def _parse_rules(raw: object, name: str) -> tuple[Rule, ...]:
@@ -144,3 +163,19 @@ def _parse_rules(raw: object, name: str) -> tuple[Rule, ...]:
             values[key] = value
         rules.append(Rule(values["glob"], values["doc"]))
     return tuple(rules)
+
+
+def _parse_reviewer(raw: object, name: str) -> Reviewer:
+    """Parse `[reviewer]`. Every key is optional; a wrong type is an error."""
+    if not isinstance(raw, dict):
+        raise ConfigError("[reviewer] must be a table")
+    unknown = set(raw) - REVIEWER_KEYS
+    if unknown:
+        raise ConfigError(
+            f"unknown key(s) in [reviewer]: {', '.join(sorted(unknown))}")
+    values = {}
+    for key, value in raw.items():
+        if not isinstance(value, str):
+            raise ConfigError(f"[reviewer].{key} must be a string")
+        values[key] = value.strip()
+    return Reviewer(**values)

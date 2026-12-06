@@ -96,4 +96,3 @@
 - [x] The milestone parser decodes YAML escapes (`\t`, `\n`, `\uXXXX`, `\L`,
       `\P`), preserves shell quoting, keeps a quoted trailing space, and treats
       whitespace after a closing quote as syntax.
-

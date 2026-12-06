@@ -20,10 +20,10 @@ deleted. This file is the checklist; a row without a passing command is open wor
 
 | # | state | evidence |
 |---|---|---|
-| 1 | open | 1,022 functions across 105 modules; no function-to-test map exists yet |
-| 2 | open | 389 docstrings; 221 claims cover behaviour, not prose |
-| 3 | open | 154 comment lines, unclassified |
-| 4 | partly | `test_docs_index.py` enforces linkage; 17 milestone records carry acceptance tables |
+| 1 | open | no function-to-test map exists yet |
+| 2 | open | docstrings are not claim-checked; the registry covers behaviour, not prose |
+| 3 | open | comments are unclassified |
+| 4 | partly | `test_docs_index.py` enforces linkage; every milestone record carries an acceptance table |
 | 5 | partly | acceptance rows exist; not all are wired into a CI job |
 | 6 | **proven** | `nix build .#packages.x86_64-linux.default` → `council-2.0.0`; the binary prints `council 2.0.0` |
 | 7 | **proven** | a throwaway flake with `inputs.council.url = "path:…"` built the package, ran the binary, and passed its own `nix flake check` |

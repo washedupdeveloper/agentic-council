@@ -21,4 +21,3 @@
 - [x] 3.3 `nix flake check --keep-going` passes.
 - [x] 3.4 `actionlint` reports nothing new for `gate.yml`.
 - [x] 3.5 `openspec validate --all --strict` passes.
-

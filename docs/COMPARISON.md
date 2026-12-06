@@ -15,164 +15,14 @@ behaviour, this page says **“the reviewed documentation does not describe …�
 rather than inferring that the behaviour is impossible. The source list and
 access date are at the end.
 
-## The problem council targets
+## What council is, in one paragraph
 
-A conventional AI review produces prose. That prose can be useful, but it
-leaves a merge decision with three unresolved questions:
-
-1. **Is the claim true?** A model can say “this will fail on an empty list”
-   without running anything. A confident sentence is not evidence.
-2. **Was the claim checked at all?** A missing answer and a clean review can
-   look the same if the system only reports what it found.
-3. **Can the result be reproduced and audited?** A review that depends on an
-   unknown prompt, profile, context and sample set cannot be compared with a
-   later review of the same change.
-
-`council` is built around a narrower job than a coding agent: **review a git
-change, settle each finding with evidence, and return a merge verdict**. It
-does not write the change, edit the repository, or run an open-ended agent
-task.
-
-## What council aims to solve
-
-`council` is intended for the moment before a change merges:
-
-- a local pre-merge review;
-- a CI gate with a stable exit code;
-- a review of an exact GitHub pull-request commit;
-- a team’s recorded acceptance of known, proven blocking findings.
-
-It is deliberately **diff-centric**. The unit of work is a base revision and a
-head, not a repository-wide question. It is not a general chat assistant, a
-code generator, a linter, a formatter, or a test runner. It can run a
-repository’s own checks as proofs, but it does not replace those checks.
-
-## How council attempts to solve it
-
-The review is a pipeline with an explicit decision at each step.
-
-### 1. Select the change
-
-`council review` compares a base revision with the working tree, or with the
-index when `--staged` is used. `--include` and `--exclude` make the caller’s
-scope explicit; an include that matches nothing is a start failure, not an
-empty pass. `council pr` resolves a GitHub PR’s base and head and refuses a
-checkout that is not the PR head. A PR review is a review of a commit, not of
-local edits.
-
-### 2. Bound the prompt
-
-Large changes are sliced by file, then by hunk. A single hunk that cannot fit
-at any useful context depth is refused by default; `--window-large-files`
-splits it into line windows, each its own unit, with `--max-windows` as the
-ceiling. `--plan` prints the units, prompt sizes, context depth and skipped
-files without calling the reviewer or writing a run.
-
-This is a cost control with a safety property: an oversized prompt is not
-silently truncated into a review of something else.
-
-### 3. Ask a reviewer for claims
-
-Each unit is sent to a configured reviewer, normally a Hermes profile. A
-sample returns findings in a closed output schema: each finding has a
-dimension, severity, location, claim and a proof from a closed vocabulary.
-The reviewer is sampled; `--samples auto` asks once for a clean unit, twice to
-confirm a finding, and three times to break a tie. Samples are merged by file
-and line, with the most blocking label and highest severity retained.
-
-### 4. Require evidence for each claim
-
-A finding’s proof is executed, not accepted as prose. The proof kinds are:
-
-| proof | what it settles |
-|---|---|
-| `present` | a line or text exists at the claimed place |
-| `absent` | a text or pattern is absent, optionally within a scoped set of paths |
-| `command` | an allowlisted command’s result supports the claim |
-| `repro` | a command fails in the way the finding claims, demonstrating the defect |
-| `json` | a JSON pointer resolves to the expected value |
-| `diff` | the diff has the claimed shape |
-
-A finding is `proven` only when its proof holds, `refuted` when the proof ran
-and failed, `unrunnable` when the proof could not run in this environment, and
-`unsettled` when no proof was attempted. The reviewer’s confidence is not one
-of those states.
-
-### 5. Decide from states, not from a score
-
-The verdict is a pure function of the findings:
-
-```text
-any blocking finding proven       -> FAIL        exit 1
-else any blocking finding open    -> INCOMPLETE  exit 2
-else                              -> PASS        exit 0
-```
-
-A blocking finding is `high` or `critical`, or any severity in `security` or
-`correctness`. A proven `low` security finding still fails; a proven `low`
-readability finding does not. There is no numeric score that can override the
-states.
-
-`INCOMPLETE` is not a polite `FAIL`. It says the review ran but a blocking
-claim was not settled, or a unit/sample was not reviewed. A start failure is
-exit `3`: no run and no model call.
-
-### 6. Make the run auditable
-
-`verdict.json` records the base and head, diff digest, skipped files, context
-spans, unresolved calls, references, sample results, findings, proof states,
-and the run’s instrument digest. The digest covers the prompt template, the
-profile name and the profile’s configuration bytes; two runs are comparable
-only when the instrument matches. A run also records what it did **not**
-review.
-
-Runs are ephemeral by default. `--keep DIR` retains the run deliberately;
-`--no-ephemeral` writes `.council/runs`. `--no-ephemeral` is also how a team
-creates a baseline from an accepted run.
-
-### 7. Make acceptance explicit
-
-A baseline is a committed list of proven blocking findings a team has accepted,
-with an owner, reason and expiry. It is applied after the evidence verdict and
-never suppresses missing evidence. `ci` and `pr` read the baseline from the base
-revision by default, so a change cannot edit the policy that judges it.
-
-### 8. Keep the reviewer from being steered by the reviewed code
-
-The reviewer prompt is shipped with the tool, not read from the repository
-under review. A repository can supply rules that add context documents to the
-prompt, but those documents are marked as repository context, not instructions.
-The reviewer and its proof commands run under a bubblewrap sandbox when
-available; without it, command-shaped proofs are `UNRUNNABLE` rather than run
-unsandboxed.
-
-### 9. Make the project’s own claims executable
-
-The repository’s `claims.toml` ties each documented claim to a command that
-must pass. `council-verify` executes the registry, `docs/CLAIMS.md` is generated
-from it, and the mutation check deliberately breaks rules to prove the test
-suite can fail. At the commit this page was written, the registry held **234
-claims**, with **64 mutations** caught.
-
-## What council does not do
-
-- **It does not write or edit code.** It reports findings; it does not apply a
-  patch, create a branch, or open a PR.
-- **It does not replace tests, linters, or static analysis.** It can run a
-  repository’s commands as proofs, but the repository still owns those tools
-  and their configuration.
-- **It does not guarantee a defect-free merge.** A `PASS` means no blocking
-  finding was proven in the reviewed units and no blocking evidence was
-  missing. It is not a proof of absence.
-- **It does not audit a whole repository in one run.** It reviews a selected
-  diff. The base and scope decide what is seen.
-- **It does not provide a general agent loop, desktop UI, mobile app, or agent
-  control plane.** It is a CLI/CI review gate.
-- **It does not provide a model marketplace.** It asks a Hermes-compatible
-  reviewer; the provider and model are configured through the reviewer
-  profile.
-- **It does not make the merge decision for you.** It returns evidence and an
-  exit code; a person or pipeline still decides what to do with them.
+`council` reviews a git diff, settles each finding with an executed proof, and
+returns `PASS`, `FAIL` or `INCOMPLETE` with an exit code. It does not write code,
+host a PR conversation, or run an open-ended agent task. The contract — proof
+kinds, finding states, the blocking rule, the exit codes — is in
+[`README.md`](../README.md) and [`FOUNDATIONS.md`](FOUNDATIONS.md); it is not
+restated here, because a comparison is about the other systems.
 
 ## The comparison set
 
@@ -389,8 +239,9 @@ pages.
   <https://github.com/odysseus-dev/odysseus/blob/dev/LICENSE>
 - **[S9]** CodeRabbit pull-request review documentation:
   <https://docs.coderabbit.ai/overview/pull-request-review>
-- **[S10]** PR-Agent README:
-  <https://github.com/qodo-ai/pr-agent>
+- **[S10]** PR-Agent README — `qodo-ai/pr-agent` now resolves to
+  `The-PR-Agent/pr-agent`, whose README states the project is not the Qodo
+  free tier: <https://github.com/qodo-ai/pr-agent>
 - **[S11]** PR-Agent license:
   <https://github.com/qodo-ai/pr-agent/blob/main/LICENSE>
 

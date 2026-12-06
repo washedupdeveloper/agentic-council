@@ -28,4 +28,3 @@ still named, so the pointer cannot be dropped while tidying up.
 
 No run tests arm. The flake evaluates it, which is what `systems` means, and the
 gate's own name says `x86_64-linux` so no reader mistakes green for two systems.
-

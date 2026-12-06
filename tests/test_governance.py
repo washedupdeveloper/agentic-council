@@ -14,6 +14,18 @@ def read(path: str) -> str:
     return (ROOT / path).read_text(encoding="utf-8")
 
 
+
+def read_flake() -> str:
+    """The flake's definition, wherever it is split.
+
+    The outputs live in `nix/*.nix` so that a later framework is an addition to
+    `imports` rather than a rewrite of `flake.nix`. A test that greps `flake.nix`
+    alone would still pass after the split — it would find nothing and assert on
+    nothing — so these tests read the concatenation.
+    """
+    parts = [read("flake.nix")]
+    parts += [read(str(p.relative_to(ROOT))) for p in sorted((ROOT / "nix").glob("*.nix"))]
+    return "\n".join(parts)
 def test_dependabot_checks_actions_and_python_weekly() -> None:
     text = read(".github/dependabot.yml")
     assert 'package-ecosystem: "github-actions"' in text
@@ -70,7 +82,7 @@ def test_the_gate_runs_x86_64_and_documents_how_to_add_arm() -> None:
     assert "system: x86_64-linux" in gate
     assert "ubuntu-24.04-arm" in gate
     assert "matrix:" in gate
-    flake = read("flake.nix")
+    flake = read_flake()
     assert '"x86_64-linux"' in flake
     assert '"aarch64-linux"' not in flake
 
@@ -91,8 +103,11 @@ def test_the_campaign_is_sharded_without_changing_what_it_proves() -> None:
 
     # The single gate must not also run the campaign, or every shard is duplicated.
     assert "nix run .#gate-ci" in gate
-    flake = read("flake.nix")
-    assert "removeAttrs checks." in flake
+    flake = read_flake()
+    # The campaign is excluded from the CI gate by removing it from the check set.
+    # The identifier moved when the outputs became modules: `checks` in the old
+    # single expression, `config.checks` inside perSystem.
+    assert re.search(r"removeAttrs\s+(config\.)?checks", flake), "the campaign is not sharded out of the CI gate"
     assert '"mutations"' in flake
 
 
@@ -114,9 +129,9 @@ def test_the_gate_pays_for_the_cheap_checks_before_the_expensive_one() -> None:
     assert len(matrices) == 2, f"expected two matrices, found {len(matrices)}"
     assert matrices[0] == matrices[1], "the two matrices disagree"
 
-    flake = read("flake.nix")
+    flake = read_flake()
     match = re.search(r"fastChecks\s*=\s*\[([^\]]*)\]", flake)
-    assert match is not None, "fastChecks disappeared from flake.nix"
+    assert match is not None, "fastChecks disappeared from the flake's definition"
     assert re.findall(r'"([^"]+)"', match.group(1)), "fastChecks is empty"
 
 
