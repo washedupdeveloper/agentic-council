@@ -146,18 +146,36 @@ verified against its real output is worse than no adapter.
 process and no profile. It is for a deployment that has pinned a model on an
 OpenAI-compatible endpoint and wants none of the agent boot cost.
 
+There is no default endpoint and no default model. A review whose instrument
+nobody chose cannot be reproduced, so both are named by the caller — in
+`council.toml` first, or in the environment:
+
+```toml
+[reviewer]
+model = "your-model"
+base_url = "https://your-endpoint/v1"
+```
+
 | variable | default | meaning |
 |---|---|---|
-| `COUNCIL_DIRECT_BASE_URL` | `https://api.surplusintelligence.ai/v1` | endpoint root; `/chat/completions` is appended |
-| `COUNCIL_DIRECT_MODEL` | — (required) | the model id sent in the request |
+| `[reviewer].base_url` or `COUNCIL_DIRECT_BASE_URL` | — (required) | endpoint root; `/chat/completions` is appended |
+| `[reviewer].model` or `COUNCIL_DIRECT_MODEL` | — (required) | the model id sent in the request |
 | `COUNCIL_DIRECT_API_KEY` | — (required) | bearer token; never written to the run record |
 | `COUNCIL_DIRECT_MAX_TOKENS` | `8192` | response cap |
 
+An explicit value wins over the environment, so a checked-in `council.toml` can
+pin the instrument while a shell keeps a personal key.
+
 ```sh
-COUNCIL_DIRECT_MODEL=claude-fable-5.2 \
+COUNCIL_DIRECT_MODEL=your-model \
+COUNCIL_DIRECT_BASE_URL=https://your-endpoint/v1 \
 COUNCIL_DIRECT_API_KEY=... \
   council review --agent direct
 ```
+
+For the other adapters nothing needs naming: `hermes` inherits the profile's
+model, and an ACP or MCP server names its own. `[reviewer].agent` and
+`[reviewer].profile` only override which one is selected.
 
 The identity is a hash of the model, the endpoint and the prompt version. A key
 change does not change the identity; a model or endpoint change does. The key

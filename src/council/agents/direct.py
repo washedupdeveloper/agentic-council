@@ -9,7 +9,7 @@ forbids tool calls anyway.
 Configuration is environment-only so the adapter can be selected by name
 without extending the CLI's option bag:
 
-  COUNCIL_DIRECT_BASE_URL   default https://api.surplusintelligence.ai/v1
+  COUNCIL_DIRECT_BASE_URL   required; the endpoint root, without /chat/completions
   COUNCIL_DIRECT_MODEL      required; the model id at that endpoint
   COUNCIL_DIRECT_API_KEY    required; sent as a bearer token
   COUNCIL_DIRECT_MAX_TOKENS optional; default 8192
@@ -30,7 +30,6 @@ from dataclasses import dataclass
 from ..sample import ReviewerMissing, Runner
 from .base import AgentIdentity, AgentOptions
 
-DEFAULT_BASE_URL = "https://api.surplusintelligence.ai/v1"
 PROMPT_VERSION = "council-direct-v1"
 DEFAULT_MAX_TOKENS = 8192
 DEFAULT_TEMPERATURE = 0.0
@@ -49,21 +48,30 @@ class DirectConfig:
         return f"{self.base_url.rstrip('/')}/chat/completions"
 
 
-def config_from_env(env: dict[str, str] | None = None) -> DirectConfig:
+def config_from_env(env: dict[str, str] | None = None, *,
+                    model: str = "", base_url: str = "") -> DirectConfig:
+    """Resolve the endpoint. Explicit values win over the environment.
+
+    There is no default endpoint and no default model: a review that names a
+    vendor nobody asked for is a review whose instrument cannot be reproduced.
+    """
     source = os.environ if env is None else env
-    base_url = (source.get("COUNCIL_DIRECT_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
-    model = (source.get("COUNCIL_DIRECT_MODEL") or "").strip()
+    base_url = (base_url or source.get("COUNCIL_DIRECT_BASE_URL") or "").rstrip("/")
+    model = (model or source.get("COUNCIL_DIRECT_MODEL") or "").strip()
     api_key = (source.get("COUNCIL_DIRECT_API_KEY") or "").strip()
     missing = [
         name
         for name, value in (
-            ("COUNCIL_DIRECT_MODEL", model),
+            ("[reviewer].model or COUNCIL_DIRECT_MODEL", model),
+            ("[reviewer].base_url or COUNCIL_DIRECT_BASE_URL", base_url),
             ("COUNCIL_DIRECT_API_KEY", api_key),
         )
         if not value
     ]
     if missing:
-        raise ReviewerMissing(f"direct reviewer is not configured: {', '.join(missing)}")
+        raise ReviewerMissing(
+            "direct reviewer is not configured: " + ", ".join(missing)
+            + " (set them in council.toml [reviewer] or the environment)")
     try:
         max_tokens = int(source.get("COUNCIL_DIRECT_MAX_TOKENS") or DEFAULT_MAX_TOKENS)
     except ValueError as exc:
@@ -153,14 +161,18 @@ class DirectAdapter:
     default_binary = ""
 
     def runner(self, options: AgentOptions) -> Runner:
-        return direct_runner(config_from_env(), timeout=options.timeout)
+        return direct_runner(
+            config_from_env(model=options.model, base_url=options.base_url),
+            timeout=options.timeout)
 
     def identity(self, options: AgentOptions) -> AgentIdentity:
-        return _identity(config_from_env())
+        return _identity(
+            config_from_env(model=options.model, base_url=options.base_url))
 
     def available(self, options: AgentOptions) -> tuple[bool, str]:
         try:
-            config = config_from_env()
+            config = config_from_env(
+                model=options.model, base_url=options.base_url)
         except (ReviewerMissing, OSError, ValueError) as exc:
             return False, str(exc)
         return True, f"{config.base_url}  model={config.model}"

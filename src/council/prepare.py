@@ -17,6 +17,7 @@ from .baseline import load_at as load_baseline_at
 from .domain.changes import file_sections
 from .config import CONFIG_NAME
 from .config import load as load_config
+from .agents import DEFAULT_AGENT
 from .domain.config import Config, ConfigError, parse as parse_config
 from .domain.baseline import Baseline
 from .domain.scope import Scope, ScopeError
@@ -159,9 +160,11 @@ def prepare(request: ReviewRequest) -> Prepared:
     except (OSError, UnicodeDecodeError) as exc:
         raise ReviewError(f"cannot read the reviewer prompt at {prompt_file}: {exc}") from exc
     try:
-        adapter = resolve(request.agent)
+        adapter = resolve(request.agent or config.reviewer.agent or DEFAULT_AGENT)
         options = AgentOptions(binary=request.reviewer or adapter.default_binary,
-                               profile=request.profile,
+                               profile=request.profile or config.reviewer.profile,
+                               model=config.reviewer.model,
+                               base_url=config.reviewer.base_url,
                                reasoning=request.reasoning, stream=request.stream,
                                idle_timeout=request.idle_timeout,
                                sandbox=request.sandbox)

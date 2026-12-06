@@ -20,6 +20,8 @@ class AgentOptions:
 
     binary: str = ""
     profile: str = ""
+    model: str = ""
+    base_url: str = ""
     reasoning: str | None = None
     stream: bool = True
     idle_timeout: int = 120

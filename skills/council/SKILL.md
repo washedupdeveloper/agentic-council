@@ -171,4 +171,3 @@ A whole-repo review runs for tens of minutes and outlives the turn that started 
   A bare `--keep` is an argument error, and without it the run is ephemeral and deleted.
 - A run that ends INCOMPLETE exits 2. It must never be read as a pass: it is the tool
   refusing to synthesise a verdict it did not measure, which is the behaviour you want.
-

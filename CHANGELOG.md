@@ -9,6 +9,14 @@ public surface, the definitions, and the release procedure — is
 
 ## Unreleased
 
+### Changed
+
+- The direct adapter no longer bakes in an endpoint. `https://api.surplusintelligence.ai/v1`
+  was a vendor default in a tool that claims to be endpoint-agnostic; both it and the model
+  are now required configuration, and an explicit value wins over the environment.
+- `council.toml` gains an optional `[reviewer]` table (`agent`, `profile`, `model`,
+  `base_url`) so a repository can pin its review instrument instead of exporting variables.
+
 ### Added
 
 - `council evidence add` and `council evidence list` attach local screenshots to
