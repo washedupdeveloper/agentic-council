@@ -31,8 +31,9 @@ The adapter SHALL report missing configuration as `ReviewerMissing` and any othe
 
 #### Scenario: The configuration is missing
 
-- **WHEN** `COUNCIL_DIRECT_MODEL` or `COUNCIL_DIRECT_API_KEY` is absent
-- **THEN** the adapter raises `ReviewerMissing` and the review is a start failure
+- **WHEN** the model, the endpoint or the API key is absent
+- **THEN** the adapter raises `ReviewerMissing`, names each missing input and where to set
+  it, and makes no request
 
 #### Scenario: The provider fails
 
@@ -56,3 +57,21 @@ The adapter SHALL send only the review prompt and SHALL NOT read or write reposi
 
 - **WHEN** the adapter answers a sample
 - **THEN** it returns the provider's raw text and leaves the repository unchanged
+
+### Requirement: No default endpoint
+
+The adapter SHALL NOT name an endpoint or a model on the caller's behalf. Both MUST come
+from `[reviewer]` in `council.toml` or the environment, and an explicit value MUST win over
+the environment. A vendor default is unrepresentable in the identity, which hashes model and
+endpoint: a review that never chose its instrument cannot be compared with one that did.
+
+#### Scenario: A vendor is never assumed
+
+- **WHEN** no endpoint is configured anywhere
+- **THEN** the review is a start failure whose message names `[reviewer].base_url` and
+  `COUNCIL_DIRECT_BASE_URL`, and no host is contacted
+
+#### Scenario: The file names the instrument
+
+- **WHEN** `council.toml` carries `[reviewer].model` and `[reviewer].base_url`
+- **THEN** the request goes to that endpoint with that model, and the identity reflects both

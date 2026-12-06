@@ -146,6 +146,10 @@ verified against its real output is worse than no adapter.
 process and no profile. It is for a deployment that has pinned a model on an
 OpenAI-compatible endpoint and wants none of the agent boot cost.
 
+**Rule: nothing in this tool names an endpoint or a model on your behalf.**
+The reasoning and the rejected alternatives are in
+[`openspec/changes/name-the-instrument/design.md`](../openspec/changes/name-the-instrument/design.md).
+
 There is no default endpoint and no default model. A review whose instrument
 nobody chose cannot be reproduced, so both are named by the caller — in
 `council.toml` first, or in the environment:

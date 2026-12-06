@@ -90,6 +90,7 @@ let
       "tests/test_mutation_check.py"
       "tests/test_pr.py"
       "tests/test_repo.py"
+      "tests/test_reviewer_config.py"
       "tests/test_rules.py"
       "tests/test_sample.py"
       "tests/test_server_cli.py"
