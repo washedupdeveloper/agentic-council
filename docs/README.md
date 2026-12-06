@@ -75,6 +75,7 @@ This table is the index: one row per archived change, and the decision it settle
 | 2026-12-02 | [`2026-12-02-docs-comparison-scope`](../openspec/changes/archive/2026-12-02-docs-comparison-scope/design.md) | A comparison compares; it points at the contract rather than restating it a third time |
 | 2026-12-04 | [`2026-12-04-gate-the-skip-justification`](../openspec/changes/archive/2026-12-04-gate-the-skip-justification/design.md) | A flag that turns off a requirement must state why, and an open change is where that is checked |
 | 2026-12-03 | [`record-sandbox-substrate-decision`](../openspec/changes/archive/2026-12-03-record-sandbox-substrate-decision/design.md) | A 5.82 ms bwrap spawn stays; a microVM boots in seconds and would be bypassed |
+| 2026-12-06 | [`2026-12-06-name-the-instrument`](../openspec/changes/archive/2026-12-06-name-the-instrument/design.md) | No default endpoint and no default model: the identity hashes both, so a default would certify a comparison it cannot support |
 
 An open change is not listed here; it is in `openspec/changes/`. A decision that outlives
 its change and has no change to live in belongs in a short ADR instead, which this
