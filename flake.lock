@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795867061,
-        "narHash": "sha256-Pj59JoTSkFLBESyxplrlp5k6KyTxh1EzhFviQ9djCmw=",
+        "lastModified": 1797851808,
+        "narHash": "sha256-g/suZlV8qpPAt8NSMX8BRA7t7x5hsF8H4GIKBnPWQxI=",
         "owner": "rokokol",
         "repo": "nix-best-practices-skill",
-        "rev": "4d128426e6ba8830ded38f6b55f0dec634310e9c",
+        "rev": "279bb853270358ee54bd9cad773e131ee12cfc12",
         "type": "github"
       },
       "original": {
